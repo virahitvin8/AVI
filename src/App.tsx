@@ -196,16 +196,22 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-6">
           {/* Brand Identity */}
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 font-mono text-sm font-extrabold text-white shadow-md shadow-blue-600/20">
-              AVI
-            </div>
+            <img
+              src="/avi-logo.svg"
+              alt="AVI Official Logo"
+              className="h-9 w-9 shrink-0 rounded-xl object-contain shadow-md shadow-blue-600/20 ring-1 ring-blue-500/30"
+            />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-sm font-extrabold tracking-tight sm:text-base">
                   AVI — Voice-First Personal OS
                 </h1>
-                <span className="hidden rounded-md border border-teal-500/35 bg-teal-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-teal-500 sm:inline-block">
-                  v1.0 OPEN STACK
+                <span className="hidden rounded-md border border-teal-500/35 bg-teal-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-teal-400 sm:inline-block">
+                  v1.0.1
+                </span>
+                <span className="hidden rounded-md border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-400 sm:inline-flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                  OTA LIVE (0-REINSTALL)
                 </span>
               </div>
               <p className="telugu-safe hidden text-[11px] text-slate-400 md:block">

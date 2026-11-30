@@ -1,0 +1,82 @@
+name: AVI OTA Live In-App Auto-Update & Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish-ota:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: ⚙️ Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: ⚙️ Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: 📦 Install dependencies
+        run: pnpm install --config.minimumReleaseAge=0
+
+      - name: 🧪 Run tests
+        run: pnpm test
+
+      - name: 🏗️ Build production web bundle
+        run: pnpm run build
+
+      - name: 🔄 Compute and update OTA Live Manifest
+        id: ota
+        run: |
+          COMMIT_SHA=$(git rev-parse --short HEAD)
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          MSG=$(git log -1 --pretty=%B | head -n 1)
+
+          cat <<EOF > public/ota-manifest.json
+          {
+            "appId": "com.avi.personalos",
+            "appName": "AVI — Voice-First Personal OS",
+            "version": "1.0.1",
+            "buildNumber": $(git rev-list --count HEAD),
+            "commit": "${COMMIT_SHA}",
+            "releaseChannel": "production",
+            "updatedAt": "${TIMESTAMP}",
+            "bundleUrl": "https://github.com/virahitvin8/AVI/releases/download/v1.0.0/avi-v1.0.0-dist.zip",
+            "rawAssetsUrl": "https://raw.githubusercontent.com/virahitvin8/AVI/main/dist/",
+            "changelog": "${MSG}",
+            "minAppVersion": "1.0.0",
+            "requiresApkReinstall": false,
+            "deltaUpdates": {
+              "enabled": true,
+              "strategy": "in-place-asset-swap",
+              "zeroReinstall": true
+            }
+          }
+          EOF
+
+      - name: 📦 Package OTA live update artifacts
+        run: |
+          cd dist
+          zip -r ../avi-latest-ota-dist.zip .
+          cd ..
+
+      - name: 🚀 Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: avi-latest-ota-dist
+          path: avi-latest-ota-dist.zip
+          retention-days: 30

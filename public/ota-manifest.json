@@ -1,0 +1,19 @@
+{
+  "appId": "com.avi.personalos",
+  "appName": "AVI — Voice-First Personal OS",
+  "version": "1.0.1",
+  "buildNumber": 2,
+  "commit": "d82e379",
+  "releaseChannel": "production",
+  "updatedAt": "2026-11-30T09:35:00.000Z",
+  "bundleUrl": "https://github.com/virahitvin8/AVI/releases/download/v1.0.0/avi-v1.0.0-dist.zip",
+  "rawAssetsUrl": "https://raw.githubusercontent.com/virahitvin8/AVI/main/dist/",
+  "changelog": "⚡ Live In-App OTA Hot-Swap Engine, Official AVI Voice & Growth Logo, and Animated Open-Source README",
+  "minAppVersion": "1.0.0",
+  "requiresApkReinstall": false,
+  "deltaUpdates": {
+    "enabled": true,
+    "strategy": "in-place-asset-swap",
+    "zeroReinstall": true
+  }
+}

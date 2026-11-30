@@ -1,16 +1,20 @@
 import React, { useState } from 'react'
-import { motion } from 'motion/react'
+import { motion, AnimatePresence } from 'motion/react'
 import {
+  ArrowDownToLine,
   BatteryCharging,
   BrainCircuit,
   CalendarCheck2,
+  CheckCircle2,
   Footprints,
   MessageSquareCode,
+  RefreshCw,
   Settings2,
   Signal,
   Smartphone,
   Timer,
   Wifi,
+  Zap,
 } from 'lucide-react'
 import type {
   AviApiKeys,
@@ -86,6 +90,35 @@ export function PhoneSimulator({
 }: PhoneSimulatorProps) {
   const isDark = theme === 'dark'
   const [walkingOverlayMode, setWalkingOverlayMode] = useState(false)
+  const [otaAvailable, setOtaAvailable] = useState(true)
+  const [otaUpdating, setOtaUpdating] = useState(false)
+  const [otaProgress, setOtaProgress] = useState(0)
+  const [otaBannerToast, setOtaBannerToast] = useState<string | null>(null)
+  const [installedVersion, setInstalledVersion] = useState('v1.0.1')
+  const [installedCommit, setInstalledCommit] = useState('d82e379')
+
+  const handleTriggerOtaUpdate = () => {
+    if (otaUpdating) return
+    setOtaUpdating(true)
+    setOtaProgress(20)
+    setTimeout(() => setOtaProgress(55), 300)
+    setTimeout(() => setOtaProgress(85), 700)
+    setTimeout(() => {
+      setOtaProgress(100)
+      setOtaUpdating(false)
+      setOtaAvailable(false)
+      setInstalledVersion('v1.0.2')
+      setInstalledCommit('4a82ef1')
+      setOtaBannerToast('⚡ Live bundle hot-swapped in 1.2s! Zero APK reinstall needed.')
+      setTimeout(() => setOtaBannerToast(null), 4000)
+    }, 1100)
+  }
+
+  const handleSimulateGitPush = () => {
+    setOtaAvailable(true)
+    setOtaBannerToast('⚡ Detected new Git commit on virahitvin8/AVI (main)!')
+    setTimeout(() => setOtaBannerToast(null), 3000)
+  }
 
   const navItems: Array<{
     id: MobileTabId
@@ -109,33 +142,44 @@ export function PhoneSimulator({
   return (
     <div className="flex w-full flex-col items-center">
       {/* Context Bar Above Device: Simulate Walking Outside App */}
-      <div className="mb-2.5 flex w-full max-w-[392px] items-center justify-between gap-2 px-1">
+      <div className="mb-2.5 flex w-full max-w-[392px] items-center justify-between gap-1.5 px-1">
         <span className="font-mono text-[11px] font-semibold text-slate-400">
-          ANDROID 390×844 · OVERLAY SIM
+          ANDROID 390×844
         </span>
-        <button
-          type="button"
-          onClick={() => setWalkingOverlayMode((w) => !w)}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
-            walkingOverlayMode
-              ? 'border-teal-500 bg-teal-600 text-white shadow-sm'
-              : isDark
-                ? 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          {walkingOverlayMode ? (
-            <>
-              <Smartphone className="h-3 w-3" />
-              Return Inside AVI App
-            </>
-          ) : (
-            <>
-              <Footprints className="h-3 w-3 text-teal-500" />
-              Test Walking / Outside-App Mode
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleSimulateGitPush}
+            title="Simulate a Git Push update event"
+            className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-400 hover:bg-cyan-500/20 transition"
+          >
+            <Zap className="h-2.5 w-2.5" />
+            Push Git Sim
+          </button>
+          <button
+            type="button"
+            onClick={() => setWalkingOverlayMode((w) => !w)}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold transition ${
+              walkingOverlayMode
+                ? 'border-teal-500 bg-teal-600 text-white shadow-sm'
+                : isDark
+                  ? 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            {walkingOverlayMode ? (
+              <>
+                <Smartphone className="h-3 w-3" />
+                Return Inside AVI
+              </>
+            ) : (
+              <>
+                <Footprints className="h-3 w-3 text-teal-500" />
+                Walking Mode
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* 390x844 Mobile Hardware Frame */}
@@ -160,6 +204,81 @@ export function PhoneSimulator({
             <BatteryCharging className="h-3.5 w-3.5 text-teal-500" />
           </div>
         </div>
+
+        {/* Over-The-Air (OTA) Live In-App Update Notification Banner */}
+        <AnimatePresence>
+          {otaAvailable && !walkingOverlayMode && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="relative overflow-hidden border-b border-cyan-500/35 bg-gradient-to-r from-cyan-950/95 via-blue-950/95 to-slate-950/95 px-3 py-1.5 text-white shadow-lg backdrop-blur-md"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75"></span>
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-500"></span>
+                  </span>
+                  <div className="truncate">
+                    <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-cyan-300">
+                      <span>OTA LIVE UPDATE</span>
+                      <span className="rounded bg-cyan-500/20 px-1 py-0.2 text-[8px] text-cyan-200">
+                        0-REINSTALL
+                      </span>
+                    </div>
+                    <div className="truncate text-[9.5px] text-slate-300">
+                      Git commit {installedCommit} → 4a82ef1
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleTriggerOtaUpdate}
+                  disabled={otaUpdating}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-2 py-0.5 font-mono text-[10px] font-bold text-white shadow-sm hover:from-cyan-400 hover:to-blue-500 active:scale-95 disabled:opacity-50 transition"
+                >
+                  {otaUpdating ? (
+                    <>
+                      <RefreshCw className="h-3 w-3 animate-spin" />
+                      <span>{otaProgress}%</span>
+                    </>
+                  ) : (
+                    <>
+                      <ArrowDownToLine className="h-3 w-3" />
+                      <span>1-Tap Update</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {otaUpdating && (
+                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div
+                    className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300"
+                    style={{ width: `${otaProgress}%` }}
+                  />
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Transient OTA Banner Toast */}
+        <AnimatePresence>
+          {otaBannerToast && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="absolute top-10 left-3 right-3 z-50 rounded-xl border border-emerald-500/40 bg-emerald-950/95 px-3 py-2 text-[10.5px] font-medium text-emerald-200 shadow-xl backdrop-blur-md flex items-center gap-2"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <span>{otaBannerToast}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Either Simulated Outside Android Walking Screen OR AVI Main App Shell */}
         {walkingOverlayMode ? (
@@ -206,14 +325,19 @@ export function PhoneSimulator({
               }`}
             >
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-teal-500 font-mono text-xs font-extrabold text-white shadow-sm">
-                  AVI
-                </div>
+                <img
+                  src="/avi-logo.svg"
+                  alt="AVI Official Logo"
+                  className="h-7 w-7 rounded-lg object-contain shadow-sm ring-1 ring-blue-500/30"
+                />
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-extrabold tracking-tight">AVI OS</span>
-                    <span className="rounded bg-teal-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-teal-500">
-                      LOCAL RAG
+                    <span className="rounded bg-teal-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-teal-400">
+                      {installedVersion}
+                    </span>
+                    <span className="rounded bg-cyan-500/10 px-1 py-0.5 font-mono text-[8px] font-semibold text-cyan-400">
+                      {installedCommit}
                     </span>
                   </div>
                   <div className="text-[10px] text-slate-400">
