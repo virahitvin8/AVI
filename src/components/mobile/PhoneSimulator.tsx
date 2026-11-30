@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import {
   ArrowDownToLine,
   BatteryCharging,
+  Bot,
   BrainCircuit,
   CalendarCheck2,
   CheckCircle2,
@@ -30,6 +31,7 @@ import type {
 } from '../../types/personalOs'
 import { EdgeFloatingOverlay } from './EdgeFloatingOverlay'
 import { FocusArenaTab } from './FocusArenaTab'
+import { JarvisVoiceTab } from './JarvisVoiceTab'
 import { Mentor2x2Tab } from './Mentor2x2Tab'
 import { MindVaultTab } from './MindVaultTab'
 import { ModelsPrivacyTab } from './ModelsPrivacyTab'
@@ -139,6 +141,7 @@ export function PhoneSimulator({
     labelTe: string
     Icon: React.ComponentType<{ className?: string }>
   }> = [
+    { id: 'jarvis', labelEn: 'JARVIS', labelTe: 'జార్విస్', Icon: Bot },
     { id: 'today', labelEn: 'Today', labelTe: 'ప్లాన్', Icon: CalendarCheck2 },
     { id: 'focus', labelEn: 'Focus', labelTe: 'ఫోకస్', Icon: Timer },
     { id: 'brain', labelEn: 'Brain', labelTe: 'బ్రెయిన్', Icon: BrainCircuit },
@@ -382,6 +385,23 @@ export function PhoneSimulator({
 
             {/* Scrollable Active Mobile Screen Content */}
             <div className="avi-scrollbar flex-1 overflow-y-auto px-3.5 pt-3 pr-10">
+              {activeTab === 'jarvis' && (
+                <JarvisVoiceTab
+                  tasks={state.tasks}
+                  habitStreakDays={state.habitStreakDays}
+                  onStartFocusForTask={(taskId) => {
+                    onStartFocusForTask(taskId)
+                    onSelectTab('focus')
+                  }}
+                  onSelectTab={onSelectTab}
+                  onSpeakText={onSpeakText}
+                  onStopTts={onStopTts}
+                  isSpeakingTts={isSpeakingTts}
+                  weather={weather}
+                  theme={theme}
+                />
+              )}
+
               {activeTab === 'today' && (
                 <TodayPriorityTab
                   tasks={state.tasks}

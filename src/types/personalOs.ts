@@ -1,7 +1,7 @@
 export type LanguageMode = 'bilingual' | 'te' | 'en'
 export type ThemeMode = 'dark' | 'light'
 export type WorkspaceView = 'split' | 'mobile' | 'studio'
-export type MobileTabId = 'today' | 'focus' | 'brain' | 'mentor' | 'models'
+export type MobileTabId = 'jarvis' | 'today' | 'focus' | 'brain' | 'mentor' | 'models'
 export type StudioTabId = 'pipeline' | 'inspector' | 'figma' | 'roadmap'
 
 export type EdgePillState = 'idle' | 'holding' | 'listening' | 'speaking'

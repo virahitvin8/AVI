@@ -41,5 +41,5 @@ describe('Public APIs Service (public-apis/public-apis)', () => {
     expect(statuses.length).toBe(4)
     expect(statuses[0].id).toBe('open-meteo')
     expect(statuses[1].id).toBe('free-dict')
-  })
+  }, 15000)
 })

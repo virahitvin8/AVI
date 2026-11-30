@@ -11,6 +11,10 @@ logs/
 *.log
 *.zip
 *.tar.gz
+*.apk
+android/.gradle/
+android/app/build/
+android/build/
 .claude-replay.*
 .tmp-*
 /.figma/design-context/

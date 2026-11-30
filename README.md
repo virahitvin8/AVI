@@ -14,14 +14,83 @@
 </a>
 
 <p align="center">
+  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.3/avi-jarvis-v1.0.3-android-debug.apk"><img src="https://img.shields.io/badge/Download%20APK-v1.0.3%20Android%20(Direct)-0ea5e9?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/Cross--Platform-Android%20%26%20iOS%20Mobile-f43f5e?style=for-the-badge&logo=apple&logoColor=white" alt="iOS & Android" /></a>
   <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/github/v/release/virahitvin8/AVI?color=0ea5e9&label=Release&logo=github&style=for-the-badge" alt="Latest Release" /></a>
   <a href="https://github.com/virahitvin8/AVI/actions"><img src="https://img.shields.io/badge/OTA%20Updates-Active%20(0--Reinstall)-10b981?style=for-the-badge&logo=github-actions&logoColor=white" alt="OTA Auto-Updates" /></a>
-  <a href="https://github.com/virahitvin8/AVI"><img src="https://img.shields.io/badge/Unit%20Tests-7%2F7%20Passed-10b981?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" /></a>
+  <a href="https://github.com/virahitvin8/AVI"><img src="https://img.shields.io/badge/Unit%20Tests-11%2F11%20Passed-10b981?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" /></a>
   <a href="https://github.com/virahitvin8/AVI"><img src="https://img.shields.io/badge/React%2019-TypeScript%20Strict-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /></a>
   <a href="https://github.com/virahitvin8/AVI/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge" alt="License" /></a>
 </p>
 
 </div>
+
+---
+
+## 🤖 AVI — The Mobile JARVIS Voice Assistant & Operating System
+
+AVI is built to serve as an **autonomous, JARVIS-grade personal voice computing assistant directly on mobile devices (Android APK & iOS Mobile Web/PWA)**. 
+
+<div align="center">
+  <a href="https://github.com/virahitvin8/AVI/releases/tag/v1.0.3">
+    <img src="https://img.shields.io/badge/JARVIS%20Core-Arc%20Reactor%20Online-00f0ff?style=for-the-badge&logo=electron&logoColor=black" alt="Arc Reactor" />
+  </a>
+  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.3/avi-jarvis-v1.0.3-android-debug.apk">
+    <img src="https://img.shields.io/badge/Direct%20Download-v1.0.3%20APK%20(4.4MB)-0ea5e9?style=for-the-badge&logo=android&logoColor=white" alt="Direct APK" />
+  </a>
+</div>
+
+### 🔮 JARVIS Mobile Architecture
+
+```mermaid
+flowchart TD
+    subgraph MobileDevice["📱 Mobile Hardware (Android / iPhone)"]
+        MIC["🎙️ High-Fidelity Microphone Input"]
+        VAD["⚡ Silero VAD (Voice Activity Detection)"]
+        WAKE["🔔 Wake-Word Engine ('AVI' / 'Jarvis' / 'అవి')"]
+    end
+
+    subgraph JarvisCore["🦾 AVI JARVIS Neural Engine"]
+        ARC["⚛️ Arc Reactor Holographic Audio HUD"]
+        STT["🗣️ Whisper.cpp Bilingual ASR (Telugu + English)"]
+        NLU["🧠 Multimodal Intent Classifier (microsoft/JARVIS)"]
+        EXEC["⚡ Autonomous System Executor"]
+        TTS["🔊 Piper Neural Speech Synthesizer"]
+    end
+
+    subgraph TelemetryHUD["📊 Real-Time Diagnostic Subsystems"]
+        TEL1["🌦️ Live Weather & Circadian Lighting (Open-Meteo)"]
+        TEL2["🎯 Priority #1 Dynamic Re-ranker (0–100 Formula)"]
+        TEL3["🔥 Daily Habit Streak Momentum Tracker"]
+        TEL4["🛡️ Neural Diagnostics & Diagnostic Stream"]
+        TEL5["🧠 Local Vector Obsidian Second Brain RAG"]
+    end
+
+    MIC --> VAD --> WAKE
+    WAKE --> ARC
+    ARC --> STT --> NLU --> EXEC
+    EXEC --> TelemetryHUD
+    EXEC --> TTS
+    TTS -->|"Voice Response"| MobileDevice
+```
+
+### 💎 Key JARVIS Capabilities on Mobile:
+
+1. **⚛️ Holographic Arc Reactor Audio Orb**:
+   - Multi-ring animated particle HUD with counter-rotating quantum energy fields.
+   - Responds dynamically to speech states: `Listening` (Cyan pulse), `Processing` (Amber scan), and `Speaking` (Emerald pulse).
+2. **🎙️ Continuous Wake-Word Detection**:
+   - Hands-free voice activation on phrases like *"AVI"*, *"Hey AVI"*, *"Jarvis"*, or *"అవి"*.
+3. **📊 Real-Time Telemetry HUD**:
+   - Instant readout of ambient weather & temperature, active schedule, focus status, and system battery/integrity.
+4. **🗣️ Natural Voice Commands**:
+   - *"What's my schedule today?"* $\to$ Real-time priority briefing.
+   - *"Start deep focus for 25 minutes"* $\to$ Launches Forest botanical focus arena.
+   - *"Run diagnostics"* $\to$ Comprehensive hardware & API latency audit.
+   - *"Define discipline"* $\to$ Dictionary API definition & Obsidian Second Brain link.
+5. **📱 Mobile Compatibility (Android & iOS)**:
+   - **Android**: Native `.apk` build powered by Capacitor 8 (`com.virahitvin8.avi`). Sideload on any Android 8.0+ device.
+   - **iPhones & Tablets**: High-performance PWA / mobile web with Web Audio, Safari Add-to-Home-Screen full-screen shell, and responsive haptics.
 
 ---
 
@@ -151,13 +220,16 @@ AVI is architected upon and references premier trending open-source projects acr
 
 | Layer / Capability | Open-Source Repository | License | Role in AVI Architecture |
 |---|---|---|---|
+| **Autonomous AI Orchestration** | [microsoft/JARVIS](https://github.com/microsoft/JARVIS) | MIT | Multimodal conversational planning, multi-agent dispatch & autonomous tool use |
+| **Personal Voice Assistant OS** | [sukeesh/Jarvis](https://github.com/sukeesh/Jarvis) | MIT | Conversational voice assistant loop, system telemetry, and voice command pipelines |
+| **Cross-Platform Mobile Runtime** | [ionic-team/capacitor](https://github.com/ionic-team/capacitor) | MIT | Native Android & iOS runtime bridge for camera, mic, haptics & native windowing |
 | **On-Device Speech-to-Text** | [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) | MIT | Quantized C/C++ Android JNI Whisper inference for Telugu & English speech |
 | **Push-to-Talk Voice UX** | [cjpais/Handy](https://github.com/cjpais/Handy) & [openwhispr](https://github.com/OpenWhispr/openwhispr) | MIT | Hold-to-transcribe interaction model and live dictation bar |
-| **Streaming VAD & TTS** | [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) & [rhasspy/piper](https://github.com/rhasspy/piper) | Apache-2.0 / MIT | On-device streaming VAD, ASR, and natural neural voice generation |
+| **Streaming VAD & Neural TTS** | [rhasspy/piper](https://github.com/rhasspy/piper) & [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | MIT / Apache-2.0 | Ultra-fast on-device neural voice synthesis & streaming real-time speech |
 | **Voice Activity Detection** | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | MIT | Sub-millisecond on-device speech boundary and silence detection |
 | **Local Vector Search & RAG**| [asg017/sqlite-vec](https://github.com/asg017/sqlite-vec) & [objectbox](https://github.com/objectbox/objectbox-java) | MIT / Apache-2.0 | Zero-server local vector similarity search over Markdown `[[Backlinks]]` |
 | **Quantized Edge LLM** | [ggerganov/llama.cpp](https://github.com/ggerganov/llama.cpp) | MIT | 4-bit quantized local mentor reasoning on mobile NPU/CPU |
-| **Spring Motion & Layout** | [motiondivision/motion](https://github.com/motiondivision/motion) | MIT | Physics-driven layout auto-shuffle, radial hold tension ring & Dual Voice Orb |
+| **Spring Motion & Layout** | [motiondivision/motion](https://github.com/motiondivision/motion) | MIT | Physics-driven layout auto-shuffle, radial hold tension ring & Arc Reactor HUD |
 | **State-Machine Graphics** | [rive-app/rive-flutter](https://github.com/rive-app/rive-flutter) & [rive-android](https://github.com/rive-app/rive-android) | MIT | 60fps native mobile state machines for Forest tree growth & edge pill |
 | **Micro-Animations** | [airbnb/lottie-android](https://github.com/airbnb/lottie-android) | Apache-2.0 | Lightweight vector animations exported from design tools |
 | **Vector Icons & Tokens** | [lucide-icons/lucide](https://github.com/lucide-icons/lucide) & [tailwindcss](https://github.com/tailwindlabs/tailwindcss) | ISC / MIT | 24px 2px-stroke icons and adaptive dark/light design token system |
@@ -224,15 +296,42 @@ pnpm run build
 
 ---
 
+## 📱 Mobile Installation & Deployment
+
+### 1. Android Installation (Native APK)
+1. Download `avi-jarvis-v1.0.3-android-debug.apk` directly from the [GitHub Release](https://github.com/virahitvin8/AVI/releases/tag/v1.0.3).
+2. On your Android device, tap the downloaded APK to install (enable "Install unknown apps" if prompted).
+3. **Or via ADB**:
+   ```bash
+   adb install -r avi-jarvis-v1.0.3-android-debug.apk
+   ```
+4. **Compile from Source**:
+   ```bash
+   pnpm run build
+   npx cap sync android
+   cd android && ./gradlew assembleDebug
+   # APK generated at android/app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+### 2. iPhone & iPad (iOS Mobile Web / PWA)
+1. Open `https://virahitvin8.github.io/AVI/` (or your self-hosted instance) in **Safari on iOS**.
+2. Tap the **Share** button in Safari's bottom toolbar.
+3. Scroll down and select **"Add to Home Screen"**.
+4. Tap **Add** in the top right.
+5. AVI will appear on your iOS home screen as a standalone, full-screen mobile app with hardware microphone access!
+
+---
+
 ## 📦 Production Build & Release Artifacts
 
-The production build generates optimized, minified bundles ready for static CDN deployment, Capacitor/Tauri mobile packaging, or Android WebView integration:
+The production build generates optimized, minified bundles ready for static CDN deployment, Capacitor mobile packaging, or Android APK sideloading:
 
+- `avi-jarvis-v1.0.3-android-debug.apk` — Native Android application package (4.4 MB)
 - `dist/index.html` — Self-contained entry shell with `/avi-logo.svg` vector favicon
 - `dist/assets/index-*.js` — Minified React 19 + Motion engine + Bilingual NLP pipeline
 - `dist/assets/index-*.css` — Tailwind CSS v4 compiled stylesheet
 - `public/ota-manifest.json` — Live Over-The-Air auto-update manifest
-- `avi-v1.0.0-dist.zip` / `tar.gz` — Attached to GitHub Releases for direct deployment
+- `avi-jarvis-v1.0.3-dist.zip` / `tar.gz` — Attached to GitHub Releases for direct deployment
 
 ---
 

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AVI</string>
+    <string name="title_activity_main">AVI</string>
+    <string name="package_name">com.virahitvin8.avi</string>
+    <string name="custom_url_scheme">com.virahitvin8.avi</string>
+</resources>

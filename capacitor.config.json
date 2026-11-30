@@ -1,0 +1,9 @@
+{
+  "appId": "com.virahitvin8.avi",
+  "appName": "AVI",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
