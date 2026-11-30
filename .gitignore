@@ -9,6 +9,8 @@ vite.config.*.timestamp-*
 *-debug.log*
 logs/
 *.log
+*.zip
+*.tar.gz
 .claude-replay.*
 .tmp-*
 /.figma/design-context/

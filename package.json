@@ -28,5 +28,8 @@
     "typescript": "^5.7.0",
     "vite": "^8.1.7",
     "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "minimumReleaseAge": 0
   }
 }
