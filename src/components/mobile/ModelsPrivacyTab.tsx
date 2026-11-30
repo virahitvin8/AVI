@@ -216,6 +216,53 @@ export function ModelsPrivacyTab({
           </div>
         )}
 
+        {/* Voice Toggle Interaction Mode Setting */}
+        <div className="mt-3 border-t border-slate-200 dark:border-slate-800 pt-2.5">
+          <div className="flex items-center justify-between text-[11px] mb-1.5">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">
+              Voice Toggle Interaction Mode:
+            </span>
+            <span className="text-[10px] text-blue-600 font-mono font-bold">
+              {state.settings.toggleInteractionMode === 'press-hold'
+                ? 'Hold-to-Talk'
+                : state.settings.toggleInteractionMode === 'continuous'
+                  ? 'Continuous Stream'
+                  : '1-Click Toggle'}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            {[
+              { id: 'click-toggle', label: '1-Click (No Hold)' },
+              { id: 'press-hold', label: 'Hold 2.5s' },
+              { id: 'continuous', label: 'Hands-Free 2-Way' },
+            ].map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() =>
+                  onUpdateSettings({ toggleInteractionMode: m.id as any })
+                }
+                className={`rounded-lg py-1.5 px-1 text-center text-[10px] font-bold border transition ${
+                  (state.settings.toggleInteractionMode ?? 'click-toggle') === m.id
+                    ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
+                    : isDark
+                      ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+                      : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-[10px] text-slate-500">
+            {state.settings.toggleInteractionMode === 'press-hold'
+              ? 'Hold the toggle while talking and release to finish.'
+              : state.settings.toggleInteractionMode === 'continuous'
+                ? 'Always listening hands-free conversational loop.'
+                : 'Tap once to start recording everything freely—no need to hold the toggle all the time! Tap again to submit.'}
+          </p>
+        </div>
+
         {/* Storage Scope Selector */}
         <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
           <span className="text-slate-400">Key Persistence:</span>

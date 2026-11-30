@@ -136,10 +136,10 @@ export function loadAviApiKeys(
     if (sessionRaw) {
       const parsed = JSON.parse(sessionRaw) as Partial<AviApiKeys>
       return {
-        geminiApiKey: typeof parsed.geminiApiKey === 'string' && parsed.geminiApiKey ? parsed.geminiApiKey : envGemini,
-        groqApiKey: typeof parsed.groqApiKey === 'string' && parsed.groqApiKey ? parsed.groqApiKey : envGroq,
-        elevenLabsApiKey: typeof parsed.elevenLabsApiKey === 'string' && parsed.elevenLabsApiKey ? parsed.elevenLabsApiKey : envEleven,
-        openAiApiKey: typeof parsed.openAiApiKey === 'string' && parsed.openAiApiKey ? parsed.openAiApiKey : envOpenAi,
+        geminiApiKey: typeof parsed.geminiApiKey === 'string' ? parsed.geminiApiKey : envGemini,
+        groqApiKey: typeof parsed.groqApiKey === 'string' ? parsed.groqApiKey : envGroq,
+        elevenLabsApiKey: typeof parsed.elevenLabsApiKey === 'string' ? parsed.elevenLabsApiKey : envEleven,
+        openAiApiKey: typeof parsed.openAiApiKey === 'string' ? parsed.openAiApiKey : envOpenAi,
         storageScope: 'session',
       }
     }
@@ -148,10 +148,10 @@ export function loadAviApiKeys(
     if (localRaw) {
       const parsed = JSON.parse(localRaw) as Partial<AviApiKeys>
       return {
-        geminiApiKey: typeof parsed.geminiApiKey === 'string' && parsed.geminiApiKey ? parsed.geminiApiKey : envGemini,
-        groqApiKey: typeof parsed.groqApiKey === 'string' && parsed.groqApiKey ? parsed.groqApiKey : envGroq,
-        elevenLabsApiKey: typeof parsed.elevenLabsApiKey === 'string' && parsed.elevenLabsApiKey ? parsed.elevenLabsApiKey : envEleven,
-        openAiApiKey: typeof parsed.openAiApiKey === 'string' && parsed.openAiApiKey ? parsed.openAiApiKey : envOpenAi,
+        geminiApiKey: typeof parsed.geminiApiKey === 'string' ? parsed.geminiApiKey : envGemini,
+        groqApiKey: typeof parsed.groqApiKey === 'string' ? parsed.groqApiKey : envGroq,
+        elevenLabsApiKey: typeof parsed.elevenLabsApiKey === 'string' ? parsed.elevenLabsApiKey : envEleven,
+        openAiApiKey: typeof parsed.openAiApiKey === 'string' ? parsed.openAiApiKey : envOpenAi,
         storageScope: 'local',
       }
     }
@@ -196,19 +196,20 @@ export function clearAviApiKeys(
 ): AviApiKeys {
   const sStore = sessionStore === undefined ? getBrowserStorage('session') : sessionStore
   const lStore = localStore === undefined ? getBrowserStorage('local') : localStore
-  try {
-    sStore?.removeItem(AVI_API_KEYS_STORAGE_KEY)
-    lStore?.removeItem(AVI_API_KEYS_STORAGE_KEY)
-  } catch {
-    // Ignore
-  }
-  return {
+  const emptyKeys: AviApiKeys = {
     geminiApiKey: '',
     groqApiKey: '',
     elevenLabsApiKey: '',
     openAiApiKey: '',
     storageScope: 'local',
   }
+  try {
+    sStore?.setItem(AVI_API_KEYS_STORAGE_KEY, JSON.stringify(emptyKeys))
+    lStore?.setItem(AVI_API_KEYS_STORAGE_KEY, JSON.stringify(emptyKeys))
+  } catch {
+    // Ignore
+  }
+  return emptyKeys
 }
 
 export function resetAviDemoState(storage?: StorageLike | null): AviPersistedStateV1 {
@@ -736,8 +737,7 @@ Respond ONLY with valid JSON matching:
           Authorization: `Bearer ${apiKeys.groqApiKey.trim()}`,
         },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          response_format: { type: 'json_object' },
+          model: 'qwen/qwen3.8-27b',
           temperature: 0.4,
           messages: [
             { role: 'system', content: systemPrompt },

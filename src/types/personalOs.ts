@@ -6,7 +6,12 @@ export type StudioTabId = 'pipeline' | 'inspector' | 'figma' | 'roadmap'
 
 export type EdgePillState = 'idle' | 'holding' | 'listening' | 'speaking'
 export type WhisperModelSize = 'whisper-tiny-q5' | 'whisper-base-q8' | 'sherpa-onnx-bilingual'
-export type AiInferenceMode = 'local-smart' | 'gemini-flash' | 'groq-llama'
+export type AiInferenceMode =
+  | 'local-smart'
+  | 'gemini-flash'
+  | 'groq-llama'
+  | 'ollama-local'
+  | 'web-llm'
 export type ApiKeyStorageScope = 'session' | 'local'
 
 export interface PrioritySubScores {
@@ -105,12 +110,24 @@ export interface MentorExchange {
   latencyMs: PipelineLatencyMs
 }
 
+export type ToggleInteractionMode = 'click-toggle' | 'press-hold' | 'continuous'
+
+export interface LocalServerConfig {
+  ollamaUrl: string
+  ollamaModel: string
+  speachesUrl: string
+  useSpeachesAudio: boolean
+  vadEnabled: boolean
+}
+
 export interface AviSettings {
   whisperModel: WhisperModelSize
   inferenceMode: AiInferenceMode
   ttsEnabled: boolean
   speechLocale: 'te-IN' | 'en-IN'
   distractionShieldDefault: boolean
+  toggleInteractionMode: ToggleInteractionMode
+  localServer?: LocalServerConfig
 }
 
 export interface AviPersistedStateV1 {

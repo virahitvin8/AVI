@@ -15,6 +15,7 @@
     "@capacitor/android": "^8.6.3",
     "@capacitor/cli": "^8.6.3",
     "@capacitor/core": "^8.6.3",
+    "@capgo/capacitor-speech-synthesis": "^8.0.29",
     "lucide-react": "^1.84.0",
     "motion": "^14.14.0",
     "react": "^19.0.0",

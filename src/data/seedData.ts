@@ -88,6 +88,49 @@ export const SEED_VAULT_NOTES: VaultNote[] = [
 - **90-Day Identity Goal:** Show up on time to college every morning & build calm, confident vocal presence.
 - **AVI 2×2 Principle:** Mirror what was said -> connect with real past behavior -> suggest one concrete action -> reinforce long-term identity.`,
   },
+  {
+    id: 'note-career-architecture',
+    title: 'Career Acceleration & Software Architecture',
+    titleTe: 'కెరీర్ గ్రోత్ & సాఫ్ట్‌వేర్ ఆర్కిటెక్చర్',
+    slug: 'career-acceleration-software-architecture',
+    tags: ['#career', '#growth', '#architecture', '#leadership'],
+    memoryType: 'goal',
+    updatedAt: '2026-11-28 14:20',
+    backlinks: ['Personal Discipline OS', '2026-11-12 Daily Plan'],
+    graphX: 110,
+    graphY: 280,
+    contentMd: `# [[Career Acceleration & Software Architecture]]
+
+- **Long-Term Career Vision:** Master end-to-end full-stack & mobile architecture, AI orchestration, and lead high-impact engineering teams.
+- **Key Milestones:**
+  1. Build autonomous on-device mobile AI systems with 2-way conversational duplex.
+  2. Master clean system design, reactive state pipelines, and scalable APIs.
+  3. Cultivate high-trust executive communication, technical writing, and leadership.
+- **AVI Mentor Strategy:** Whenever Akshit discusses career hurdles or motivation, connect with long-term engineering depth, provide grounded perspective, and break big goals into daily 45-min focus blocks.
+
+### Linked Notes
+- [[Personal Discipline OS]]
+- [[2026-11-12 Daily Plan]]`,
+  },
+  {
+    id: 'note-executive-presence',
+    title: 'Executive Communication & Charismatic Voice',
+    titleTe: 'లీడర్‌షిప్ కమ్యూనికేషన్ & వాయిస్ ప్రెజెన్స్',
+    slug: 'executive-communication-voice',
+    tags: ['#communication', '#leadership', '#mindset'],
+    memoryType: 'reflection',
+    updatedAt: '2026-11-29 18:45',
+    backlinks: ['Deep Voice Learning', 'Career Acceleration & Software Architecture'],
+    graphX: 260,
+    graphY: 280,
+    contentMd: `# [[Executive Communication & Charismatic Voice]]
+
+- **Core Rule:** Speak with calm authority, active listening, and warm emotional intelligence.
+- **3-Part Speaking Framework:**
+  1. *Acknowledge & Validate:* Make the other person feel heard before responding.
+  2. *Synthesize Core Insight:* Cut through noise to the one critical truth.
+  3. *Actionable Direction:* Give clear, inspiring next steps.`,
+  },
 ]
 
 export function createInitialSeedState(): AviPersistedStateV1 {
@@ -98,10 +141,11 @@ export function createInitialSeedState(): AviPersistedStateV1 {
     lastShuffleNotice: null,
     settings: {
       whisperModel: 'whisper-base-q8',
-      inferenceMode: 'local-smart',
+      inferenceMode: 'groq-llama',
       ttsEnabled: true,
       speechLocale: 'te-IN',
       distractionShieldDefault: true,
+      toggleInteractionMode: 'click-toggle',
     },
     tasks: [
       {

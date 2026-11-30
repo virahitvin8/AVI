@@ -144,12 +144,12 @@ export function PhoneSimulator({
     labelTe: string
     Icon: React.ComponentType<{ className?: string }>
   }> = [
-    { id: 'jarvis', labelEn: 'JARVIS', labelTe: 'జార్విస్', Icon: Bot },
+    { id: 'jarvis', labelEn: 'Growth', labelTe: 'గ్రోత్', Icon: Bot },
     { id: 'today', labelEn: 'Today', labelTe: 'ప్లాన్', Icon: CalendarCheck2 },
     { id: 'focus', labelEn: 'Focus', labelTe: 'ఫోకస్', Icon: Timer },
     { id: 'brain', labelEn: 'Brain', labelTe: 'బ్రెయిన్', Icon: BrainCircuit },
     { id: 'mentor', labelEn: 'AVI 2×2', labelTe: 'AVI', Icon: MessageSquareCode },
-    { id: 'models', labelEn: 'Models', labelTe: 'మోడల్స్', Icon: Settings2 },
+    { id: 'models', labelEn: 'Settings', labelTe: 'సెట్టింగ్స్', Icon: Settings2 },
   ]
 
   const openVaultNoteInTab = (title: string) => {
@@ -360,34 +360,54 @@ export function PhoneSimulator({
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-extrabold tracking-tight">AVI OS</span>
-                    <span className="rounded bg-teal-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-teal-400">
+                    <span className="rounded bg-blue-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-blue-600">
                       {installedVersion}
                     </span>
-                    <span className="rounded bg-cyan-500/10 px-1 py-0.5 font-mono text-[8px] font-semibold text-cyan-400">
+                    <span className="rounded bg-cyan-500/10 px-1 py-0.5 font-mono text-[8px] font-semibold text-cyan-500">
                       {installedCommit}
                     </span>
                   </div>
-                  <div className="text-[10px] text-slate-400">
-                    Hold right-edge pill 2.5s for voice
+                  <div className="text-[10px] text-slate-500 font-medium">
+                    {state.settings.toggleInteractionMode === 'press-hold'
+                      ? 'Hold right-edge pill 2.5s for voice'
+                      : '1-Press Toggle Active · Tap to record'}
                   </div>
                 </div>
               </div>
 
-              <span
-                className={`rounded-lg border px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                  pillState === 'idle'
-                    ? isDark
-                      ? 'border-slate-800 bg-slate-900 text-slate-400'
-                      : 'border-slate-200 bg-slate-100 text-slate-600'
-                    : 'border-teal-500/40 bg-teal-500/15 text-teal-400'
-                }`}
-              >
-                {pillState.toUpperCase()}
-              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onSelectTab('models')}
+                  title="Settings & Toggle Configuration"
+                  className={`rounded-lg p-1 transition ${
+                    activeTab === 'models'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : isDark
+                        ? 'text-slate-400 hover:text-white hover:bg-slate-800'
+                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  <Settings2 className="h-4 w-4" />
+                </button>
+                <span
+                  className={`rounded-lg border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                    pillState === 'idle'
+                      ? isDark
+                        ? 'border-slate-800 bg-slate-900 text-slate-400'
+                        : 'border-slate-200 bg-slate-100 text-slate-600'
+                      : 'border-blue-500/40 bg-blue-500/15 text-blue-600'
+                  }`}
+                >
+                  {pillState.toUpperCase()}
+                </span>
+              </div>
             </div>
 
             {/* Scrollable Active Mobile Screen Content */}
-            <div className="avi-scrollbar flex-1 overflow-y-auto px-3.5 pt-3 pr-10">
+            <div className={`avi-scrollbar flex-1 overflow-y-auto px-3.5 pt-3 pr-10 transition-colors ${
+              isDark ? 'bg-transparent' : 'bg-slate-50/70'
+            }`}>
               {activeTab === 'jarvis' && (
                 <JarvisVoiceTab
                   tasks={state.tasks}
@@ -477,11 +497,11 @@ export function PhoneSimulator({
               )}
             </div>
 
-            {/* Bottom 5-Tab Navigation */}
+            {/* Bottom 6-Tab Navigation */}
             <nav
               aria-label="AVI Mobile Navigation"
-              className={`grid shrink-0 grid-cols-5 border-t px-1.5 py-1.5 ${
-                isDark ? 'border-slate-800 bg-slate-950/95' : 'border-slate-200 bg-slate-50/95'
+              className={`grid shrink-0 grid-cols-6 border-t px-1 py-1.5 ${
+                isDark ? 'border-slate-800 bg-slate-950/95' : 'border-slate-200 bg-white/95 shadow-xs'
               }`}
             >
               {navItems.map(({ id, labelEn, labelTe, Icon }) => {
@@ -524,6 +544,7 @@ export function PhoneSimulator({
           pillState={pillState}
           setPillState={setPillState}
           speechLocale={state.settings.speechLocale}
+          toggleInteractionMode={state.settings.toggleInteractionMode ?? 'click-toggle'}
           onToggleSpeechLocale={() =>
             onUpdateSettings({
               speechLocale: state.settings.speechLocale === 'te-IN' ? 'en-IN' : 'te-IN',

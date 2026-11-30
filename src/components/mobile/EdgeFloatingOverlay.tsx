@@ -51,6 +51,7 @@ interface EdgeFloatingOverlayProps {
   onNavigateTab: (tab: MobileTabId) => void
   languageMode: LanguageMode
   theme: ThemeMode
+  toggleInteractionMode?: 'click-toggle' | 'press-hold' | 'continuous'
   onPipelineStagePulse?: (stage: number | null) => void
 }
 
@@ -387,44 +388,84 @@ export function EdgeFloatingOverlay({
           {/* The 4-State AVI Floating Edge Pill */}
           <motion.button
             type="button"
-            aria-label="Hold 2.5 seconds or press Space to activate AVI"
-            title="AVI Voice Edge Toggle — Hold 2.5s or hold Space"
+            aria-label={
+              toggleInteractionMode === 'click-toggle'
+                ? 'Click to start or stop recording'
+                : 'Hold 2.5 seconds or press Space to activate AVI'
+            }
+            title={
+              toggleInteractionMode === 'click-toggle'
+                ? 'AVI Voice Edge Toggle — Click to Record / Stop'
+                : 'AVI Voice Edge Toggle — Hold 2.5s or hold Space'
+            }
             onContextMenu={(e) => e.preventDefault()}
-            onPointerDown={(e) => {
-              e.preventDefault()
-              beginHold()
+            onClick={() => {
+              if (toggleInteractionMode === 'click-toggle') {
+                if (pillState === 'listening') {
+                  if (draftTranscript.trim()) {
+                    void handleSubmitCurrentTranscript()
+                  } else {
+                    stopBrowserMic()
+                    setPillState(isSpeakingTts ? 'speaking' : 'idle')
+                  }
+                } else {
+                  activateListeningSheet()
+                }
+              }
             }}
-            onPointerUp={cancelOrFinishHold}
-            onPointerLeave={cancelOrFinishHold}
-            onPointerCancel={cancelOrFinishHold}
+            onPointerDown={(e) => {
+              if (toggleInteractionMode === 'press-hold') {
+                e.preventDefault()
+                beginHold()
+              }
+            }}
+            onPointerUp={() => {
+              if (toggleInteractionMode === 'press-hold') cancelOrFinishHold()
+            }}
+            onPointerLeave={() => {
+              if (toggleInteractionMode === 'press-hold') cancelOrFinishHold()
+            }}
+            onPointerCancel={() => {
+              if (toggleInteractionMode === 'press-hold') cancelOrFinishHold()
+            }}
             onKeyDown={(e) => {
               if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
                 e.preventDefault()
-                beginHold()
+                if (toggleInteractionMode === 'click-toggle') {
+                  if (pillState === 'listening') {
+                    void handleSubmitCurrentTranscript()
+                  } else {
+                    activateListeningSheet()
+                  }
+                } else {
+                  beginHold()
+                }
               }
             }}
             onKeyUp={(e) => {
               if (e.key === ' ' || e.key === 'Enter') {
                 e.preventDefault()
-                cancelOrFinishHold()
+                if (toggleInteractionMode === 'press-hold') cancelOrFinishHold()
               }
             }}
-            onBlur={cancelOrFinishHold}
+            onBlur={() => {
+              if (toggleInteractionMode === 'press-hold') cancelOrFinishHold()
+            }}
             animate={{
-              scale: pillState === 'holding' ? 1.08 : 1,
+              scale: pillState === 'holding' ? 1.08 : pillState === 'listening' ? 1.05 : 1,
               x: pillState === 'idle' ? 2 : 0,
             }}
             transition={{ type: 'spring', stiffness: 380, damping: 24 }}
             className={`no-touch-callout group relative flex h-24 w-9 flex-col items-center justify-center gap-1.5 rounded-l-2xl border-y border-l shadow-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               pillState === 'listening'
-                ? 'border-teal-400 bg-teal-600 text-white shadow-teal-500/30'
+                ? 'border-emerald-400 bg-emerald-600 text-white shadow-emerald-500/30'
                 : pillState === 'holding'
-                  ? 'border-teal-300 bg-gradient-to-b from-blue-600 to-teal-600 text-white shadow-teal-500/40'
+                  ? 'border-blue-400 bg-gradient-to-b from-blue-600 to-indigo-600 text-white shadow-blue-500/40'
                   : pillState === 'speaking'
-                    ? 'border-blue-400 bg-blue-600 text-white shadow-blue-500/30'
+                    ? 'border-blue-500 bg-blue-600 text-white shadow-blue-500/30'
                     : isDark
                       ? 'border-slate-700/90 bg-slate-900/80 text-slate-200 hover:bg-slate-800/95'
-                      : 'border-slate-300 bg-slate-900/85 text-white hover:bg-slate-900'
+                      : 'border-blue-400 bg-gradient-to-b from-blue-600 to-indigo-700 text-white shadow-md shadow-blue-500/25 hover:from-blue-500 hover:to-indigo-600'
             }`}
           >
             <span className="font-mono text-[9px] font-bold tracking-wider uppercase opacity-90">

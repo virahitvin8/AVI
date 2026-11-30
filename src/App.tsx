@@ -36,7 +36,7 @@ import type {
 export default function App() {
   const [aviState, setAviState] = useState<AviPersistedStateV1>(() => loadAviState())
   const [apiKeys, setApiKeys] = useState<AviApiKeys>(() => loadAviApiKeys())
-  const [theme, setTheme] = useState<ThemeMode>('dark')
+  const [theme, setTheme] = useState<ThemeMode>('light')
   const [languageMode, setLanguageMode] = useState<LanguageMode>('bilingual')
   const [workspaceView, setWorkspaceView] = useState<WorkspaceView>('mobile')
   const [mobileTab, setMobileTab] = useState<MobileTabId>('jarvis')
@@ -220,8 +220,8 @@ export default function App() {
                 <h1 className="text-sm font-extrabold tracking-tight sm:text-base">
                   AVI — Voice-First Personal OS
                 </h1>
-                <span className="hidden rounded-md border border-teal-500/35 bg-teal-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-teal-400 sm:inline-block">
-                  v1.0.1
+                <span className="hidden rounded-md border border-blue-500/35 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-600 sm:inline-block">
+                  v1.0.4
                 </span>
                 <span className="hidden rounded-md border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-400 sm:inline-flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />

@@ -14,11 +14,11 @@
 </a>
 
 <p align="center">
-  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.4/avi-jarvis-v1.0.4-android-debug.apk"><img src="https://img.shields.io/badge/Download%20APK-v1.0.4%20Android%20(Direct)-0ea5e9?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
-  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/2--Way%20Duplex%20Voice-Continuous%20Conversation-10b981?style=for-the-badge&logo=soundcharts&logoColor=white" alt="2-Way Voice" /></a>
-  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/Emotional%20Intelligence-Human%20Empathy%20Active-f43f5e?style=for-the-badge&logo=sparkles&logoColor=white" alt="Emotional Intelligence" /></a>
-  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/github/v/release/virahitvin8/AVI?color=0ea5e9&label=Release&logo=github&style=for-the-badge" alt="Latest Release" /></a>
-  <a href="https://github.com/virahitvin8/AVI/actions"><img src="https://img.shields.io/badge/OTA%20Updates-Active%20(0--Reinstall)-10b981?style=for-the-badge&logo=github-actions&logoColor=white" alt="OTA Auto-Updates" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.5/avi-growth-v1.0.5-android-debug.apk"><img src="https://img.shields.io/badge/Download%20APK-v1.0.5%20Android%20(Direct)-2563eb?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/1--Press%20Toggle-No%20Holding%20Required-10b981?style=for-the-badge&logo=soundcharts&logoColor=white" alt="1-Press Toggle" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/Theme-Professional%20Light%20%26%20Bold-4f46e5?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Light Theme" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/AI%20Cores-Gemini%20%2B%20Groq%20Active-f59e0b?style=for-the-badge&logo=google&logoColor=white" alt="Gemini & Groq Active" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/Memory%20Vault-Career%20%26%20Second%20Brain-7c3aed?style=for-the-badge&logo=obsidian&logoColor=white" alt="Second Brain" /></a>
   <a href="https://github.com/virahitvin8/AVI"><img src="https://img.shields.io/badge/Unit%20Tests-15%2F15%20Passed-10b981?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" /></a>
   <a href="https://github.com/virahitvin8/AVI/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge" alt="License" /></a>
 </p>
@@ -27,16 +27,16 @@
 
 ---
 
-## 🤖 AVI — The Mobile JARVIS Voice Assistant & Operating System
+## 🌟 AVI — Personal Growth & Career Intelligence Assistant (v1.0.5)
 
-AVI is built to serve as an **autonomous, JARVIS-grade personal voice computing assistant directly on mobile devices (Android APK & iOS Mobile Web/PWA)**. 
+AVI is architected as an **executive personal growth and career development companion on mobile devices (Android APK & iOS Mobile Web/PWA)**. 
 
 <div align="center">
-  <a href="https://github.com/virahitvin8/AVI/releases/tag/v1.0.3">
-    <img src="https://img.shields.io/badge/JARVIS%20Core-Arc%20Reactor%20Online-00f0ff?style=for-the-badge&logo=electron&logoColor=black" alt="Arc Reactor" />
+  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.5/avi-growth-v1.0.5-android-debug.apk">
+    <img src="https://img.shields.io/badge/Download%20APK-v1.0.5%20(4.4MB)-2563eb?style=for-the-badge&logo=android&logoColor=white" alt="Direct APK" />
   </a>
-  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.3/avi-jarvis-v1.0.3-android-debug.apk">
-    <img src="https://img.shields.io/badge/Direct%20Download-v1.0.3%20APK%20(4.4MB)-0ea5e9?style=for-the-badge&logo=android&logoColor=white" alt="Direct APK" />
+  <a href="https://github.com/virahitvin8/AVI/releases/tag/v1.0.5">
+    <img src="https://img.shields.io/badge/Release-v1.0.5%20Executive-059669?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Release" />
   </a>
 </div>
 

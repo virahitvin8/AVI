@@ -17,6 +17,9 @@ importers:
       '@capacitor/core':
         specifier: ^8.6.3
         version: 8.6.3
+      '@capgo/capacitor-speech-synthesis':
+        specifier: ^8.0.29
+        version: 8.0.29(@capacitor/core@8.6.3)
       lucide-react:
         specifier: ^1.84.0
         version: 1.84.0(@types/react@19.2.14)(react@19.2.4)
@@ -75,6 +78,11 @@ packages:
 
   '@capacitor/core@8.6.3':
     resolution: {integrity: sha512-WJ/DM2OTriEED5sI4jUyJU0NL3QJ/YenS2+SepW/nghMA5ixFJhm8NqGWdqDYYg+eRtJkjD8PcXtIxy4zTP0PA==}
+
+  '@capgo/capacitor-speech-synthesis@8.0.29':
+    resolution: {integrity: sha512-ZJ1KDetiidb9/a+JNxG7kHV8tQ93wl20gd70mvl2Q1hmx+WU1icnoCUgE09meVvWF2U/KyhM2mRxeD1CP2zbSg==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@emnapi/core@1.11.1':
     resolution: {integrity: sha512-RSvbQmHzdKzNsLYa/wHrbc3KN4sYLKAdPZxqiM2HATqv/SBk2/ENSHpvXGaLOMcsAyz0poEGqkmmKYG3OWiJEQ==}
@@ -1222,6 +1230,10 @@ snapshots:
   '@capacitor/core@8.6.3':
     dependencies:
       tslib: 2.8.1
+
+  '@capgo/capacitor-speech-synthesis@8.0.29(@capacitor/core@8.6.3)':
+    dependencies:
+      '@capacitor/core': 8.6.3
 
   '@emnapi/core@1.11.1':
     dependencies:

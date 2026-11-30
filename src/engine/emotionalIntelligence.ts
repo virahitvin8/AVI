@@ -158,12 +158,15 @@ export async function generateHumanVoiceResponse({
   const analysis = analyzeHumanEmotion(utterance)
   const text = utterance.toLowerCase().trim()
 
-  // 1. Check Cloud AI (Gemini 2.5 Flash / Groq) if key is present
-  if (apiKeys?.geminiApiKey && apiKeys.geminiApiKey.trim()) {
+  const geminiKey = apiKeys?.geminiApiKey?.trim() || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GEMINI_API_KEY) || ''
+  const groqKey = apiKeys?.groqApiKey?.trim() || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GROQ_API_KEY) || ''
+
+  // 1. Check Cloud AI (Gemini Flash / Groq) if key is present
+  if (geminiKey) {
     try {
       const systemPrompt = buildEmotionalPersonaPrompt(persona, analysis.emotion)
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKeys.geminiApiKey.trim())}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(geminiKey)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -196,25 +199,25 @@ export async function generateHumanVoiceResponse({
             emotion: analysis.emotion,
             suggestedSpeechRate: analysis.emotion === 'stressed' || analysis.emotion === 'fatigued' ? 0.94 : 1.04,
             suggestedPitch: analysis.emotion === 'excited' ? 1.08 : 1.0,
-            engineUsed: 'Google Gemini 2.5 Flash (Emotional Intelligence)',
+            engineUsed: 'Google Gemini Flash Live (Emotional Intelligence)',
           }
         }
       }
     } catch {}
   }
 
-  // 2. Groq Llama-3.3-70B ultra-low latency fallback if Groq key is present
-  if (apiKeys?.groqApiKey && apiKeys.groqApiKey.trim()) {
+  // 2. Groq Qwen/Llama ultra-low latency fallback if Groq key is present
+  if (groqKey) {
     try {
       const systemPrompt = buildEmotionalPersonaPrompt(persona, analysis.emotion)
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKeys.groqApiKey.trim()}`,
+          Authorization: `Bearer ${groqKey}`,
         },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
+          model: 'qwen/qwen3.8-27b',
           temperature: 0.5,
           max_tokens: 100,
           messages: [
@@ -235,9 +238,12 @@ export async function generateHumanVoiceResponse({
           return {
             reply: replyText.replace(/^["']|["']$/g, ''),
             emotion: analysis.emotion,
-            suggestedSpeechRate: analysis.emotion === 'stressed' ? 0.93 : 1.03,
+            suggestedSpeechRate:
+              analysis.emotion === 'stressed' || analysis.emotion === 'fatigued'
+                ? 0.93
+                : 1.03,
             suggestedPitch: 1.02,
-            engineUsed: 'Groq Llama-3.3-70B (High-Velocity Emotional Neural)',
+            engineUsed: 'Groq Cloud Neural (28ms Real-Time Empathy)',
           }
         }
       }
