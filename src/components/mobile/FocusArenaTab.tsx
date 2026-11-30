@@ -5,10 +5,13 @@ import {
   FastForward,
   Pause,
   Play,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
+  Sparkles,
   Sprout,
 } from 'lucide-react'
+import { fetchDailyWisdom, type DailyWisdomQuote } from '../../services/publicApisService'
 import type {
   AviTask,
   FocusSessionRecord,
@@ -60,6 +63,19 @@ export function FocusArenaTab({
   const [running, setRunning] = useState(false)
   const [shieldOn, setShieldOn] = useState(distractionShieldDefault)
   const [justLoggedBanner, setJustLoggedBanner] = useState<string | null>(null)
+  const [wisdom, setWisdom] = useState<DailyWisdomQuote | null>(null)
+  const [loadingWisdom, setLoadingWisdom] = useState(false)
+
+  const refreshWisdom = () => {
+    setLoadingWisdom(true)
+    fetchDailyWisdom()
+      .then(setWisdom)
+      .finally(() => setLoadingWisdom(false))
+  }
+
+  useEffect(() => {
+    refreshWisdom()
+  }, [])
 
   useEffect(() => {
     setSecondsLeft(selectedMinutes * 60)
@@ -311,6 +327,38 @@ export function FocusArenaTab({
           </div>
         )}
       </div>
+
+      {/* Live Daily Wisdom from public-apis/public-apis */}
+      {wisdom && (
+        <div
+          className={`rounded-2xl border p-3 text-left transition-colors ${
+            isDark
+              ? 'border-cyan-500/25 bg-gradient-to-r from-cyan-950/40 via-slate-900/60 to-slate-900/80 text-slate-200'
+              : 'border-cyan-200 bg-cyan-50/70 text-slate-800'
+          }`}
+        >
+          <div className="flex items-center justify-between text-[10px] font-mono text-cyan-400 mb-1">
+            <span className="flex items-center gap-1 font-bold">
+              <Sparkles className="h-3 w-3 text-cyan-400" />
+              FOCUS WISDOM · PUBLIC API
+            </span>
+            <button
+              type="button"
+              onClick={refreshWisdom}
+              disabled={loadingWisdom}
+              title="Fetch new wisdom quote from Advice Slip API"
+              className="text-slate-400 hover:text-cyan-300 transition"
+            >
+              <RefreshCw className={`h-3 w-3 ${loadingWisdom ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
+          <p className="text-xs italic leading-relaxed text-slate-200">&ldquo;{wisdom.quote}&rdquo;</p>
+          <div className="mt-1 flex items-center justify-between text-[9.5px] text-slate-400 font-mono">
+            <span>— {wisdom.author}</span>
+            <span className="text-cyan-500/70">{wisdom.source}</span>
+          </div>
+        </div>
+      )}
 
       {/* Recent Forest Sessions */}
       <div

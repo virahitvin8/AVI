@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import {
   ArrowDownToLine,
@@ -6,6 +6,7 @@ import {
   BrainCircuit,
   CalendarCheck2,
   CheckCircle2,
+  CloudSun,
   Footprints,
   MessageSquareCode,
   RefreshCw,
@@ -16,6 +17,7 @@ import {
   Wifi,
   Zap,
 } from 'lucide-react'
+import { fetchLiveWeather, type LiveWeatherInfo } from '../../services/publicApisService'
 import type {
   AviApiKeys,
   AviPersistedStateV1,
@@ -96,6 +98,17 @@ export function PhoneSimulator({
   const [otaBannerToast, setOtaBannerToast] = useState<string | null>(null)
   const [installedVersion, setInstalledVersion] = useState('v1.0.1')
   const [installedCommit, setInstalledCommit] = useState('d82e379')
+  const [weather, setWeather] = useState<LiveWeatherInfo | null>(null)
+
+  useEffect(() => {
+    let mounted = true
+    fetchLiveWeather().then((w) => {
+      if (mounted) setWeather(w)
+    })
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   const handleTriggerOtaUpdate = () => {
     if (otaUpdating) return
@@ -196,7 +209,15 @@ export function PhoneSimulator({
             isDark ? 'bg-slate-950/90 text-slate-300' : 'bg-slate-100 text-slate-700'
           }`}
         >
-          <span className="font-mono">09:42</span>
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono">09:42</span>
+            {weather && (
+              <span className="inline-flex items-center gap-1 font-mono text-[9px] text-teal-400 bg-teal-500/10 px-1 rounded border border-teal-500/20">
+                <CloudSun className="h-2.5 w-2.5" />
+                {weather.temperatureC}°C
+              </span>
+            )}
+          </div>
           <span className="h-2.5 w-2.5 rounded-full bg-slate-700 ring-2 ring-slate-800" />
           <div className="flex items-center gap-1.5">
             <Signal className="h-3 w-3" />

@@ -1,7 +1,24 @@
 import React, { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
-import { Edit3, FileText, GitBranch, Hash, Link2, Save } from 'lucide-react'
+import {
+  BookOpen,
+  Edit3,
+  FileText,
+  GitBranch,
+  Hash,
+  Link2,
+  Plus,
+  Save,
+  Search,
+  Sparkles,
+} from 'lucide-react'
 import type { LanguageMode, ThemeMode, VaultNote } from '../../types/personalOs'
+import {
+  lookupConceptDefinition,
+  searchGrowthBooks,
+  type ConceptDefinition,
+  type BookReference,
+} from '../../services/publicApisService'
 
 interface MindVaultTabProps {
   notes: VaultNote[]
@@ -24,6 +41,55 @@ export function MindVaultTab({
   const [activeTag, setActiveTag] = useState<string>('ALL')
   const [editing, setEditing] = useState(false)
   const [draftMd, setDraftMd] = useState('')
+  const [conceptQuery, setConceptQuery] = useState('')
+  const [conceptResult, setConceptResult] = useState<ConceptDefinition | null>(null)
+  const [bookResults, setBookResults] = useState<BookReference[]>([])
+  const [searchingPublicApis, setSearchingPublicApis] = useState(false)
+  const [lookupFeedback, setLookupFeedback] = useState<string | null>(null)
+
+  const handleLookup = async (queryToUse?: string) => {
+    const q = (queryToUse ?? conceptQuery).trim()
+    if (!q) return
+    setSearchingPublicApis(true)
+    setLookupFeedback(null)
+    try {
+      const [def, books] = await Promise.all([
+        lookupConceptDefinition(q),
+        searchGrowthBooks(q),
+      ])
+      setConceptResult(def)
+      setBookResults(books)
+      if (!def && books.length === 0) {
+        setLookupFeedback(`No direct definition or book found for "${q}".`)
+      }
+    } finally {
+      setSearchingPublicApis(false)
+    }
+  }
+
+  const handleInsertDefinitionToNote = () => {
+    if (!conceptResult || !currentNote) return
+    const snippet = `\n\n### 📖 Concept Glossary: ${conceptResult.word} (${conceptResult.partOfSpeech})\n> "${conceptResult.definition}"\n*Phonetic: ${conceptResult.phonetic || 'N/A'} · Source: Free Dictionary API*\n`
+    if (editing) {
+      setDraftMd((prev) => prev + snippet)
+    } else {
+      onUpdateNoteContent(currentNote.id, currentNote.contentMd + snippet)
+    }
+    setLookupFeedback(`Inserted "${conceptResult.word}" definition into [[${currentNote.title}]]!`)
+    setTimeout(() => setLookupFeedback(null), 3000)
+  }
+
+  const handleInsertBookToNote = (b: BookReference) => {
+    if (!currentNote) return
+    const snippet = `\n\n### 📚 Reference Literature: [[${b.title}]]\n- **Author:** ${b.author}\n- **Published:** ${b.firstPublishYear || 'N/A'}\n- *Source: Open Library Public API*\n`
+    if (editing) {
+      setDraftMd((prev) => prev + snippet)
+    } else {
+      onUpdateNoteContent(currentNote.id, currentNote.contentMd + snippet)
+    }
+    setLookupFeedback(`Inserted book "${b.title}" into [[${currentNote.title}]]!`)
+    setTimeout(() => setLookupFeedback(null), 3000)
+  }
 
   const allTags = useMemo(() => {
     const set = new Set<string>()
@@ -184,6 +250,119 @@ export function MindVaultTab({
             })}
           </svg>
         </div>
+      </div>
+
+      {/* Public APIs Second Brain Enricher (Free Dictionary & Open Library) */}
+      <div
+        className={`rounded-2xl border p-3 ${
+          isDark ? 'border-slate-800 bg-slate-900/60' : 'border-slate-200 bg-slate-50'
+        }`}
+      >
+        <div className="flex items-center justify-between text-[10px] font-mono text-teal-400 mb-2">
+          <span className="flex items-center gap-1 font-bold uppercase tracking-wider">
+            <Sparkles className="h-3 w-3 text-teal-400" />
+            PUBLIC API CONCEPT & BOOK RAG
+          </span>
+          <span className="text-[9px] text-slate-400">Dictionary + Open Library</span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <div className="relative flex-1">
+            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+            <input
+              type="text"
+              value={conceptQuery}
+              onChange={(e) => setConceptQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleLookup()}
+              placeholder="Lookup word or book (e.g. discipline, habits, focus)..."
+              className={`w-full rounded-xl border pl-8 pr-3 py-1.5 font-mono text-xs focus:border-teal-500 focus:outline-none ${
+                isDark
+                  ? 'border-slate-700 bg-slate-950 text-slate-100 placeholder:text-slate-500'
+                  : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400'
+              }`}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => handleLookup()}
+            disabled={searchingPublicApis || !conceptQuery.trim()}
+            className="rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50 transition"
+          >
+            {searchingPublicApis ? '...' : 'Search'}
+          </button>
+        </div>
+
+        {/* Quick Suggestion Pills */}
+        <div className="mt-2 flex flex-wrap items-center gap-1">
+          <span className="text-[9px] text-slate-400 font-mono">Try:</span>
+          {['discipline', 'habits', 'deep work', 'mindset'].map((term) => (
+            <button
+              key={term}
+              type="button"
+              onClick={() => {
+                setConceptQuery(term)
+                handleLookup(term)
+              }}
+              className="rounded-md bg-teal-500/10 px-1.5 py-0.5 text-[9.5px] font-mono font-medium text-teal-300 hover:bg-teal-500/20"
+            >
+              +{term}
+            </button>
+          ))}
+        </div>
+
+        {/* Result Card: Concept Definition */}
+        {conceptResult && (
+          <div className="mt-2.5 rounded-xl border border-teal-500/30 bg-teal-950/40 p-2.5 text-xs text-left">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-teal-300 capitalize">
+                📖 {conceptResult.word} ({conceptResult.partOfSpeech})
+              </span>
+              <button
+                type="button"
+                onClick={handleInsertDefinitionToNote}
+                className="inline-flex items-center gap-1 rounded bg-teal-600 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-teal-500"
+              >
+                <Plus className="h-2.5 w-2.5" />
+                Add to [[Note]]
+              </button>
+            </div>
+            <p className="mt-1 text-slate-200 italic">&ldquo;{conceptResult.definition}&rdquo;</p>
+            {conceptResult.phonetic && (
+              <span className="text-[9px] text-slate-400 font-mono">Phonetic: {conceptResult.phonetic}</span>
+            )}
+          </div>
+        )}
+
+        {/* Result Card: Book References */}
+        {bookResults.length > 0 && (
+          <div className="mt-2 space-y-1.5">
+            {bookResults.slice(0, 2).map((b, idx) => (
+              <div
+                key={idx}
+                className="flex items-center justify-between rounded-xl border border-slate-700/60 bg-slate-950/50 p-2 text-xs"
+              >
+                <div className="min-w-0 pr-2">
+                  <div className="font-semibold text-slate-200 truncate">📚 {b.title}</div>
+                  <div className="text-[9px] text-slate-400">by {b.author} ({b.firstPublishYear || 'N/A'})</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleInsertBookToNote(b)}
+                  className="shrink-0 inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-teal-300 hover:bg-slate-700 border border-teal-500/30"
+                >
+                  <Plus className="h-2.5 w-2.5" />
+                  Cite Book
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {lookupFeedback && (
+          <div className="mt-2 text-[10px] font-mono text-emerald-400">
+            {lookupFeedback}
+          </div>
+        )}
       </div>
 
       {/* Selected Markdown Note Viewer / Editor */}

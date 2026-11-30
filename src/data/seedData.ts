@@ -415,6 +415,17 @@ export const OPEN_SOURCE_REPO_STACK: OpenSourceRepoSpec[] = [
     roleEn: 'Deterministic unidirectional data flow, reactive state management, and offline cache.',
     roleTe: 'గూగుల్ రికమండ్ చేసిన స్థిరమైన మొబైల్ స్టేట్ మేనేజ్‌మెంట్ మరియు ఆఫ్‌లైన్ డేటా ఫ్లో.',
   },
+  {
+    layer: 'Collective Free Public APIs Directory',
+    layerTe: 'ఉచిత పబ్లిక్ APIల సమగ్ర డేటాబేస్',
+    repoName: 'public-apis/public-apis',
+    repoUrl: 'https://github.com/public-apis/public-apis',
+    domain: 'voice-ai-rag',
+    license: 'CC0-1.0',
+    offlineCapable: true,
+    roleEn: 'Zero-key public APIs powering real-time weather, mindset wisdom, concept RAG & literature lookup.',
+    roleTe: 'వాతావరణం, డైలీ మోటివేషన్, డిక్షనరీ కాన్సెప్ట్స్ మరియు పుస్తకాలను ఉచితంగా అందించే పబ్లిక్ APIల మూలం.',
+  },
 ]
 
 export const AVI_ROADMAP_PHASES: RoadmapPhaseSpec[] = [

@@ -164,6 +164,22 @@ AVI is architected upon and references premier trending open-source projects acr
 | **Edge Screen Overlays** | [dudang/flutter_overlay_window](https://github.com/dudang/flutter_overlay_window) | MIT | `SYSTEM_ALERT_WINDOW` cross-app floating side-toggle for Android |
 | **Mobile Architecture** | [android/architecture-samples](https://github.com/android/architecture-samples) | Apache-2.0 | Unidirectional data flow, reactive state management, and offline cache |
 | **Animated README Design** | [denvercoder1/readme-typing-svg](https://github.com/denvercoder1/readme-typing-svg) | MIT | Live dynamic animated typing headers and responsive badges |
+| **Free Public APIs Directory** | [public-apis/public-apis](https://github.com/public-apis/public-apis) | CC0-1.0 | Curated directory powering Open-Meteo weather, AdviceSlip wisdom, Dictionary RAG & Open Library |
+
+---
+
+## 🌍 Public APIs Integration (Curated from `public-apis/public-apis`)
+
+AVI integrates zero-authentication open APIs curated from the world-renowned [public-apis/public-apis](https://github.com/public-apis/public-apis) collective to bridge real-world intelligence into personal growth:
+
+1. 🌦️ **Open-Meteo Weather API (`api.open-meteo.com`)**:
+   - Delivers real-time ambient temperature, humidity, and weather conditions for circadian morning/evening lighting in the mobile shell and walking mode.
+2. 📜 **Advice Slip Wisdom API (`api.adviceslip.com`)**:
+   - Streams live stoic and mental discipline advice cards into the **Forest Deep Focus Arena** and daily reflections.
+3. 📖 **Free Dictionary API (`api.dictionaryapi.dev`)**:
+   - Powers on-device concept expansion and glossary cards, allowing you to lookup definitions (e.g. *"discipline"*, *"focus"*, *"stoicism"*) and append them into your Second Brain with 1 click.
+4. 📚 **Open Library Literature API (`openlibrary.org`)**:
+   - Searches habit, mindset, and communication literature to cite real books and authors directly into Obsidian-style `[[Notes]]`.
 
 ---
 
