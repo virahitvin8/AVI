@@ -1,0 +1,355 @@
+import React, { useState } from 'react'
+import {
+  CheckCircle2,
+  Cpu,
+  Download,
+  Eye,
+  EyeOff,
+  KeyRound,
+  RotateCcw,
+  Shield,
+  Trash2,
+  Volume2,
+} from 'lucide-react'
+import {
+  downloadUtf8File,
+  formatAviVaultMarkdownExport,
+  getAviExportFilename,
+} from '../../engine/personalOsEngine'
+import type {
+  AiInferenceMode,
+  ApiKeyStorageScope,
+  AviApiKeys,
+  AviPersistedStateV1,
+  AviSettings,
+  LanguageMode,
+  ThemeMode,
+  WhisperModelSize,
+} from '../../types/personalOs'
+
+interface ModelsPrivacyTabProps {
+  state: AviPersistedStateV1
+  apiKeys: AviApiKeys
+  onUpdateSettings: (partial: Partial<AviSettings>) => void
+  onSaveApiKeys: (nextKeys: AviApiKeys) => void
+  onClearApiKeys: () => void
+  onResetDemoState: () => void
+  languageMode: LanguageMode
+  theme: ThemeMode
+}
+
+export function ModelsPrivacyTab({
+  state,
+  apiKeys,
+  onUpdateSettings,
+  onSaveApiKeys,
+  onClearApiKeys,
+  onResetDemoState,
+  languageMode,
+  theme,
+}: ModelsPrivacyTabProps) {
+  const isDark = theme === 'dark'
+  const [showGeminiKey, setShowGeminiKey] = useState(false)
+  const [showGroqKey, setShowGroqKey] = useState(false)
+  const [statusToast, setStatusToast] = useState<string | null>(null)
+
+  const flashStatus = (msg: string) => {
+    setStatusToast(msg)
+    window.setTimeout(() => setStatusToast(null), 3200)
+  }
+
+  const handleExportMd = () => {
+    const filename = getAviExportFilename('md')
+    const md = formatAviVaultMarkdownExport(state)
+    downloadUtf8File(filename, md, 'text/markdown;charset=utf-8')
+    flashStatus(`Exported UTF-8 Markdown: ${filename}`)
+  }
+
+  const handleExportJson = () => {
+    const filename = getAviExportFilename('json')
+    const json = JSON.stringify(state, null, 2)
+    downloadUtf8File(filename, json, 'application/json;charset=utf-8')
+    flashStatus(`Exported UTF-8 JSON Vault: ${filename}`)
+  }
+
+  const activeCloudMissingKey =
+    (state.settings.inferenceMode === 'gemini-flash' && !apiKeys.geminiApiKey.trim()) ||
+    (state.settings.inferenceMode === 'groq-llama' && !apiKeys.groqApiKey.trim())
+
+  return (
+    <div className="space-y-3.5 pb-6">
+      {/* Browser Prototype vs Native Android Whisper Clarity Card */}
+      <div
+        className={`rounded-2xl border p-3.5 ${
+          isDark ? 'border-slate-800 bg-slate-900/80' : 'border-slate-200 bg-slate-50'
+        }`}
+      >
+        <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-blue-500 uppercase">
+          <Cpu className="h-3.5 w-3.5" />
+          RUNTIME PIPELINE TRANSPARENCY
+        </div>
+        <p className="telugu-safe mt-1 text-xs text-slate-400">
+          {languageMode === 'te'
+            ? 'ఈ వెబ్ స్టూడియోలో Web Speech API మైక్ + లోకల్ RAG సిమ్యులేషన్ నడుస్తోంది. ఆండ్రాయిడ్ యాప్‌లో whisper.cpp JNI ఆఫ్‌లైన్ మోడల్ నడుస్తుంది.'
+            : 'Web Studio uses Browser Web Speech API + deterministic local RAG. Native Android production binds ggml-org/whisper.cpp JNI & sqlite-vec offline.'}
+        </p>
+
+        <label className="mt-2.5 block font-mono text-[10px] font-semibold text-slate-400 uppercase">
+          Target Whisper / Sherpa STT Profile
+        </label>
+        <select
+          value={state.settings.whisperModel}
+          onChange={(e) =>
+            onUpdateSettings({ whisperModel: e.target.value as WhisperModelSize })
+          }
+          className={`mt-1 w-full rounded-xl border px-2.5 py-1.5 font-mono text-xs focus:border-blue-500 focus:outline-none ${
+            isDark
+              ? 'border-slate-700 bg-slate-950 text-slate-100'
+              : 'border-slate-300 bg-white text-slate-900'
+          }`}
+        >
+          <option value="whisper-tiny-q5">whisper-tiny-q5_1 (~310ms · 39MB Offline)</option>
+          <option value="whisper-base-q8">whisper-base-q8_0 (~445ms · Best Telugu/EN)</option>
+          <option value="sherpa-onnx-bilingual">sherpa-onnx streaming VAD + ASR</option>
+        </select>
+
+        <div className="mt-2.5 flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+            <Volume2 className="h-3.5 w-3.5 text-teal-500" />
+            2-Way Voice Reply (TTS)
+          </span>
+          <button
+            type="button"
+            onClick={() => onUpdateSettings({ ttsEnabled: !state.settings.ttsEnabled })}
+            className={`rounded-lg px-2.5 py-1 font-mono text-[10px] font-bold ${
+              state.settings.ttsEnabled
+                ? 'bg-teal-600 text-white'
+                : isDark
+                  ? 'bg-slate-800 text-slate-400'
+                  : 'bg-slate-200 text-slate-600'
+            }`}
+          >
+            {state.settings.ttsEnabled ? 'ENABLED' : 'MUTED'}
+          </button>
+        </div>
+      </div>
+
+      {/* AI Inference Engine & Guarded API Keys (`avi_api_keys`) */}
+      <div
+        className={`rounded-2xl border p-3.5 ${
+          isDark ? 'border-slate-800 bg-slate-900/80' : 'border-slate-200 bg-white'
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-teal-500 uppercase">
+            <KeyRound className="h-3.5 w-3.5" />
+            AI BRAIN & ISOLATED API KEYS
+          </span>
+          <span className="font-mono text-[10px] text-slate-400">avi_api_keys</span>
+        </div>
+
+        {/* Mode Switcher */}
+        <div className="mt-2 grid grid-cols-3 gap-1">
+          {(
+            [
+              { id: 'local-smart', label: 'Offline Smart' },
+              { id: 'gemini-flash', label: 'Gemini 2.5' },
+              { id: 'groq-llama', label: 'Groq Llama' },
+            ] as Array<{ id: AiInferenceMode; label: string }>
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => onUpdateSettings({ inferenceMode: opt.id })}
+              className={`rounded-lg py-1.5 text-[11px] font-semibold transition ${
+                state.settings.inferenceMode === opt.id
+                  ? 'bg-blue-600 text-white'
+                  : isDark
+                    ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        {activeCloudMissingKey && (
+          <div className="mt-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-400">
+            No API key entered yet — AVI automatically falls back to the offline deterministic RAG engine.
+          </div>
+        )}
+
+        {/* Storage Scope Selector */}
+        <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
+          <span className="text-slate-400">Key Persistence:</span>
+          <div className="flex gap-1">
+            {(
+              [
+                { id: 'session', label: 'Session Only (Safe)' },
+                { id: 'local', label: 'Local Prototype' },
+              ] as Array<{ id: ApiKeyStorageScope; label: string }>
+            ).map((sc) => (
+              <button
+                key={sc.id}
+                type="button"
+                onClick={() => onSaveApiKeys({ ...apiKeys, storageScope: sc.id })}
+                className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                  apiKeys.storageScope === sc.id
+                    ? 'bg-teal-600 text-white'
+                    : isDark
+                      ? 'bg-slate-800 text-slate-400'
+                      : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {sc.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Masked Gemini Key */}
+        <div className="mt-2.5">
+          <label className="block font-mono text-[10px] text-slate-400">
+            Gemini 2.5 Flash Free API Key (Optional)
+          </label>
+          <div className="mt-1 flex items-center gap-1">
+            <input
+              type={showGeminiKey ? 'text' : 'password'}
+              value={apiKeys.geminiApiKey}
+              onChange={(e) =>
+                onSaveApiKeys({ ...apiKeys, geminiApiKey: e.target.value })
+              }
+              placeholder="AIzaSy..."
+              autoComplete="off"
+              className={`flex-1 rounded-xl border px-2.5 py-1.5 font-mono text-xs focus:border-blue-500 focus:outline-none ${
+                isDark
+                  ? 'border-slate-700 bg-slate-950 text-slate-100'
+                  : 'border-slate-300 bg-slate-50 text-slate-900'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowGeminiKey((s) => !s)}
+              aria-label={showGeminiKey ? 'Hide Gemini API key' : 'Show Gemini API key'}
+              className={`rounded-xl border p-1.5 ${
+                isDark ? 'border-slate-700 bg-slate-800 text-slate-300' : 'border-slate-200 bg-slate-100 text-slate-600'
+              }`}
+            >
+              {showGeminiKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Masked Groq Key */}
+        <div className="mt-2">
+          <label className="block font-mono text-[10px] text-slate-400">
+            Groq Llama 3.3 Free API Key (Optional)
+          </label>
+          <div className="mt-1 flex items-center gap-1">
+            <input
+              type={showGroqKey ? 'text' : 'password'}
+              value={apiKeys.groqApiKey}
+              onChange={(e) =>
+                onSaveApiKeys({ ...apiKeys, groqApiKey: e.target.value })
+              }
+              placeholder="gsk_..."
+              autoComplete="off"
+              className={`flex-1 rounded-xl border px-2.5 py-1.5 font-mono text-xs focus:border-blue-500 focus:outline-none ${
+                isDark
+                  ? 'border-slate-700 bg-slate-950 text-slate-100'
+                  : 'border-slate-300 bg-slate-50 text-slate-900'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowGroqKey((s) => !s)}
+              aria-label={showGroqKey ? 'Hide Groq API key' : 'Show Groq API key'}
+              className={`rounded-xl border p-1.5 ${
+                isDark ? 'border-slate-700 bg-slate-800 text-slate-300' : 'border-slate-200 bg-slate-100 text-slate-600'
+              }`}
+            >
+              {showGroqKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+        </div>
+
+        {(apiKeys.geminiApiKey || apiKeys.groqApiKey) && (
+          <button
+            type="button"
+            onClick={() => {
+              onClearApiKeys()
+              flashStatus('Cleared saved Gemini/Groq API keys.')
+            }}
+            className="mt-2.5 inline-flex items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-400 hover:bg-rose-500/20"
+          >
+            <Trash2 className="h-3 w-3" />
+            Clear API Keys
+          </button>
+        )}
+      </div>
+
+      {/* UTF-8 Vault Export & Safe Demo Reset */}
+      <div
+        className={`rounded-2xl border p-3.5 ${
+          isDark ? 'border-slate-800 bg-slate-900/80' : 'border-slate-200 bg-slate-50'
+        }`}
+      >
+        <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+          <Shield className="h-3.5 w-3.5 text-teal-500" />
+          LOCAL VAULT BACKUP & DEMO STATE
+        </div>
+
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={handleExportMd}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+              isDark
+                ? 'border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700'
+                : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+            }`}
+          >
+            <Download className="h-3.5 w-3.5 text-teal-500" />
+            Export .md
+          </button>
+          <button
+            type="button"
+            onClick={handleExportJson}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+              isDark
+                ? 'border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700'
+                : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+            }`}
+          >
+            <Download className="h-3.5 w-3.5 text-blue-500" />
+            Export .json
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            onResetDemoState()
+            flashStatus('Demo tasks, notes & streak reset cleanly (API keys preserved).')
+          }}
+          className={`mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+            isDark
+              ? 'border-amber-500/35 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+              : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+          }`}
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          Reset Demo State (Preserves Saved API Keys)
+        </button>
+
+        {statusToast && (
+          <div className="mt-2.5 flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-400">
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+            <span>{statusToast}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

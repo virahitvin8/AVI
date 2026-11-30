@@ -1,0 +1,351 @@
+import React, { useCallback, useEffect, useState } from 'react'
+import {
+  Columns2,
+  FileCode2,
+  Languages,
+  Moon,
+  Smartphone,
+  Sun,
+} from 'lucide-react'
+import { PhoneSimulator } from './components/mobile/PhoneSimulator'
+import { ArchitectureStudio } from './components/studio/ArchitectureStudio'
+import {
+  clearAviApiKeys,
+  completeForestFocusSession,
+  loadAviApiKeys,
+  loadAviState,
+  processAviVoiceCommand,
+  resetAviDemoState,
+  saveAviApiKeys,
+  saveAviState,
+  sortAndRankTasks,
+} from './engine/personalOsEngine'
+import type {
+  AviApiKeys,
+  AviPersistedStateV1,
+  AviSettings,
+  EdgePillState,
+  LanguageMode,
+  MentorExchange,
+  MobileTabId,
+  StudioTabId,
+  ThemeMode,
+  WorkspaceView,
+} from './types/personalOs'
+
+export default function App() {
+  const [aviState, setAviState] = useState<AviPersistedStateV1>(() => loadAviState())
+  const [apiKeys, setApiKeys] = useState<AviApiKeys>(() => loadAviApiKeys())
+  const [theme, setTheme] = useState<ThemeMode>('dark')
+  const [languageMode, setLanguageMode] = useState<LanguageMode>('bilingual')
+  const [workspaceView, setWorkspaceView] = useState<WorkspaceView>('split')
+  const [mobileTab, setMobileTab] = useState<MobileTabId>('today')
+  const [studioTab, setStudioTab] = useState<StudioTabId>('pipeline')
+  const [pillState, setPillState] = useState<EdgePillState>('idle')
+  const [selectedNoteTitle, setSelectedNoteTitle] = useState<string>('Morning College Routine')
+  const [isSpeakingTts, setIsSpeakingTts] = useState(false)
+  const [activePipelineStage, setActivePipelineStage] = useState<number | null>(null)
+
+  useEffect(() => {
+    document.title = 'AVI — Voice-First Personal OS'
+  }, [])
+
+  useEffect(() => {
+    saveAviState(aviState)
+  }, [aviState])
+
+  const stopTts = useCallback(() => {
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+    } catch {
+      // Ignore unsupported speechSynthesis
+    }
+    setIsSpeakingTts(false)
+  }, [])
+
+  const speakText = useCallback(
+    (text: string) => {
+      if (!aviState.settings.ttsEnabled) return
+      try {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+        window.speechSynthesis.cancel()
+        const utter = new SpeechSynthesisUtterance(text)
+        const hasTelugu = /[\u0C00-\u0C7F]/.test(text)
+        utter.lang = hasTelugu ? 'te-IN' : 'en-IN'
+        utter.rate = 1.02
+        utter.onstart = () => setIsSpeakingTts(true)
+        utter.onend = () => setIsSpeakingTts(false)
+        utter.onerror = () => setIsSpeakingTts(false)
+        setIsSpeakingTts(true)
+        window.speechSynthesis.speak(utter)
+      } catch {
+        setIsSpeakingTts(false)
+      }
+    },
+    [aviState.settings.ttsEnabled],
+  )
+
+  const handleSubmitVoiceTranscript = useCallback(
+    async (transcript: string): Promise<MentorExchange> => {
+      setActivePipelineStage(3)
+      const { nextState, exchange } = await processAviVoiceCommand(
+        aviState,
+        transcript,
+        apiKeys,
+      )
+      setAviState(nextState)
+      setActivePipelineStage(5)
+      if (nextState.settings.ttsEnabled) {
+        speakText(exchange.spokenSummary)
+      }
+      window.setTimeout(() => setActivePipelineStage(null), 1800)
+      return exchange
+    },
+    [apiKeys, aviState, speakText],
+  )
+
+  const handleToggleTaskComplete = useCallback((taskId: string) => {
+    setAviState((prev) => {
+      const toggled = prev.tasks.map((t) =>
+        t.id === taskId ? { ...t, completed: !t.completed } : t,
+      )
+      const { sorted } = sortAndRankTasks(toggled)
+      return {
+        ...prev,
+        tasks: sorted,
+      }
+    })
+  }, [])
+
+  const handleStartFocusForTask = useCallback((taskId: string) => {
+    setAviState((prev) => ({
+      ...prev,
+      activeFocusTaskId: taskId,
+    }))
+  }, [])
+
+  const handleCompleteFocusSession = useCallback(
+    (taskId: string | null, durationMinutes: number, shieldUsed: boolean) => {
+      setAviState((prev) =>
+        completeForestFocusSession(prev, taskId, durationMinutes, shieldUsed),
+      )
+    },
+    [],
+  )
+
+  const handleUpdateNoteContent = useCallback((noteId: string, nextMd: string) => {
+    setAviState((prev) => ({
+      ...prev,
+      vaultNotes: prev.vaultNotes.map((n) =>
+        n.id === noteId ? { ...n, contentMd: nextMd } : n,
+      ),
+    }))
+  }, [])
+
+  const handleUpdateSettings = useCallback((partial: Partial<AviSettings>) => {
+    setAviState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        ...partial,
+      },
+    }))
+  }, [])
+
+  const handleSaveApiKeys = useCallback((nextKeys: AviApiKeys) => {
+    setApiKeys(nextKeys)
+    saveAviApiKeys(nextKeys)
+  }, [])
+
+  const handleClearApiKeys = useCallback(() => {
+    const cleared = clearAviApiKeys()
+    setApiKeys(cleared)
+  }, [])
+
+  const handleResetDemoState = useCallback(() => {
+    stopTts()
+    const fresh = resetAviDemoState()
+    setAviState(fresh)
+    setSelectedNoteTitle('Morning College Routine')
+  }, [stopTts])
+
+  const cycleLanguageMode = () => {
+    setLanguageMode((prev) =>
+      prev === 'bilingual' ? 'te' : prev === 'te' ? 'en' : 'bilingual',
+    )
+  }
+
+  const isDark = theme === 'dark'
+
+  return (
+    <div
+      className={`min-h-screen w-full overflow-x-hidden transition-colors ${
+        isDark ? 'bg-[#070B14] text-slate-100' : 'bg-slate-100 text-slate-900'
+      }`}
+    >
+      {/* Top AVI Studio Toolbar */}
+      <header
+        className={`sticky top-0 z-30 border-b backdrop-blur-xl ${
+          isDark
+            ? 'border-slate-800/90 bg-[#070B14]/90'
+            : 'border-slate-200 bg-white/90'
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-6">
+          {/* Brand Identity */}
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 font-mono text-sm font-extrabold text-white shadow-md shadow-blue-600/20">
+              AVI
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm font-extrabold tracking-tight sm:text-base">
+                  AVI — Voice-First Personal OS
+                </h1>
+                <span className="hidden rounded-md border border-teal-500/35 bg-teal-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-teal-500 sm:inline-block">
+                  v1.0 OPEN STACK
+                </span>
+              </div>
+              <p className="telugu-safe hidden text-[11px] text-slate-400 md:block">
+                Forest Focus + Notion Auto-Shuffle + Obsidian RAG + Whisper.cpp + 2×2 AVI Mentor
+              </p>
+            </div>
+          </div>
+
+          {/* View Mode, Language & Theme Controls */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* Workspace View Switcher */}
+            <div
+              className={`inline-flex rounded-xl border p-0.5 ${
+                isDark ? 'border-slate-800 bg-slate-900' : 'border-slate-200 bg-slate-100'
+              }`}
+            >
+              {(
+                [
+                  { id: 'split', label: 'Split Studio', Icon: Columns2 },
+                  { id: 'mobile', label: 'Mobile Only', Icon: Smartphone },
+                  { id: 'studio', label: 'Architecture & Figma', Icon: FileCode2 },
+                ] as Array<{
+                  id: WorkspaceView
+                  label: string
+                  Icon: React.ComponentType<{ className?: string }>
+                }>
+              ).map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setWorkspaceView(id)}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                    workspaceView === id
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : isDark
+                        ? 'text-slate-400 hover:text-slate-200'
+                        : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Bilingual Switcher */}
+            <button
+              type="button"
+              onClick={cycleLanguageMode}
+              title="Switch UI Language Mode (EN + తెలుగు / తెలుగు / English)"
+              className={`telugu-safe inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                isDark
+                  ? 'border-slate-800 bg-slate-900 text-slate-200 hover:bg-slate-800'
+                  : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+              }`}
+            >
+              <Languages className="h-3.5 w-3.5 text-teal-500" />
+              <span>
+                {languageMode === 'bilingual'
+                  ? 'EN + తెలుగు'
+                  : languageMode === 'te'
+                    ? 'తెలుగు'
+                    : 'English'}
+              </span>
+            </button>
+
+            {/* Dark / Light Blueprint Theme Switcher */}
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              aria-label="Toggle Dark or Light Blueprint Theme"
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                isDark
+                  ? 'border-slate-800 bg-slate-900 text-amber-300 hover:bg-slate-800'
+                  : 'border-slate-200 bg-white text-slate-800 hover:bg-slate-50'
+              }`}
+            >
+              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{isDark ? 'Light Spec' : 'Dark OS'}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Responsive Workspace Grid */}
+      <main className="mx-auto max-w-7xl px-3 py-5 sm:px-6">
+        <div
+          className={
+            workspaceView === 'split'
+              ? 'grid grid-cols-1 items-start gap-6 lg:grid-cols-[400px_minmax(0,1fr)]'
+              : 'mx-auto max-w-4xl'
+          }
+        >
+          {(workspaceView === 'split' || workspaceView === 'mobile') && (
+            <div className="min-w-0 flex justify-center lg:sticky lg:top-20">
+              <PhoneSimulator
+                state={aviState}
+                apiKeys={apiKeys}
+                activeTab={mobileTab}
+                onSelectTab={setMobileTab}
+                pillState={pillState}
+                setPillState={setPillState}
+                selectedNoteTitle={selectedNoteTitle}
+                onSelectNoteTitle={setSelectedNoteTitle}
+                onToggleTaskComplete={handleToggleTaskComplete}
+                onStartFocusForTask={handleStartFocusForTask}
+                onCompleteFocusSession={handleCompleteFocusSession}
+                onUpdateNoteContent={handleUpdateNoteContent}
+                onSubmitVoiceTranscript={handleSubmitVoiceTranscript}
+                onUpdateSettings={handleUpdateSettings}
+                onSaveApiKeys={handleSaveApiKeys}
+                onClearApiKeys={handleClearApiKeys}
+                onResetDemoState={handleResetDemoState}
+                isSpeakingTts={isSpeakingTts}
+                onSpeakText={speakText}
+                onStopTts={stopTts}
+                languageMode={languageMode}
+                theme={theme}
+                onPipelineStagePulse={setActivePipelineStage}
+              />
+            </div>
+          )}
+
+          {(workspaceView === 'split' || workspaceView === 'studio') && (
+            <ArchitectureStudio
+              state={aviState}
+              studioTab={studioTab}
+              onSelectStudioTab={setStudioTab}
+              activePipelineStage={activePipelineStage}
+              onRunSampleVoice={(utterance) => {
+                void handleSubmitVoiceTranscript(utterance).then(() => {
+                  setStudioTab('inspector')
+                })
+              }}
+              languageMode={languageMode}
+              theme={theme}
+            />
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}

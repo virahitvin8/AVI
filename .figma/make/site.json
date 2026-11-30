@@ -1,0 +1,10 @@
+{
+  "description": "A voice-first personal development companion that turns spoken ideas into prioritized plans, focus sessions, searchable memories, and personalized AI guidance.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
