@@ -280,8 +280,12 @@ export function PhoneSimulator({
                       </span>
                     </div>
                     <div className="truncate text-[9.5px] text-slate-300">
-                      {installedVersion} ({installedCommit}) → v{otaResult?.manifest?.version}{' '}
-                      ({otaResult?.manifest?.commit})
+                      {installedVersion}
+                      {installedCommit !== installedVersion ? ` (${installedCommit})` : ''} → v
+                      {otaResult?.manifest?.version}
+                      {otaResult?.manifest?.commit
+                        ? ` (${otaResult.manifest.commit})`
+                        : ''}
                     </div>
                   </div>
                 </div>
@@ -389,9 +393,11 @@ export function PhoneSimulator({
                     <span className="rounded bg-blue-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-blue-600">
                       {installedVersion}
                     </span>
-                    <span className="rounded bg-cyan-500/10 px-1 py-0.5 font-mono text-[8px] font-semibold text-cyan-500">
-                      {installedCommit}
-                    </span>
+                    {installedCommit !== installedVersion && (
+                      <span className="rounded bg-cyan-500/10 px-1 py-0.5 font-mono text-[8px] font-semibold text-cyan-500">
+                        {installedCommit}
+                      </span>
+                    )}
                   </div>
                   <div className="text-[10px] text-slate-500 font-medium">
                     {state.settings.toggleInteractionMode === 'press-hold'
