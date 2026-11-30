@@ -14,12 +14,12 @@
 </a>
 
 <p align="center">
-  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.5/avi-growth-v1.0.5-android-debug.apk"><img src="https://img.shields.io/badge/Download%20APK-v1.0.5%20Android%20(Direct)-2563eb?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.6/avi-growth-v1.0.6-android-debug.apk"><img src="https://img.shields.io/badge/Download%20APK-v1.0.6%20Android%20(Direct)-2563eb?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/100%25%20Free%20OS-Zero%20Billing%20%7C%20Zero%20Keys-10b981?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="100% Free Open Source" /></a>
   <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/1--Press%20Toggle-No%20Holding%20Required-10b981?style=for-the-badge&logo=soundcharts&logoColor=white" alt="1-Press Toggle" /></a>
   <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/Theme-Professional%20Light%20%26%20Bold-4f46e5?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Light Theme" /></a>
-  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/AI%20Cores-Gemini%20%2B%20Groq%20Active-f59e0b?style=for-the-badge&logo=google&logoColor=white" alt="Gemini & Groq Active" /></a>
-  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/Memory%20Vault-Career%20%26%20Second%20Brain-7c3aed?style=for-the-badge&logo=obsidian&logoColor=white" alt="Second Brain" /></a>
-  <a href="https://github.com/virahitvin8/AVI"><img src="https://img.shields.io/badge/Unit%20Tests-15%2F15%20Passed-10b981?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/Dual%20Path-On--Device%20%2B%20Home%20Server-0ea5e9?style=for-the-badge&logo=serverfault&logoColor=white" alt="Dual Architecture" /></a>
+  <a href="https://github.com/virahitvin8/AVI"><img src="https://img.shields.io/badge/Unit%20Tests-18%2F18%20Passed-10b981?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" /></a>
   <a href="https://github.com/virahitvin8/AVI/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge" alt="License" /></a>
 </p>
 
@@ -27,16 +27,25 @@
 
 ---
 
-## 🌟 AVI — Personal Growth & Career Intelligence Assistant (v1.0.5)
+## 🌟 AVI v1.0.6 — 100% Free Open-Source Architecture (Zero Billing / Zero Cloud Keys)
 
-AVI is architected as an **executive personal growth and career development companion on mobile devices (Android APK & iOS Mobile Web/PWA)**. 
+AVI eliminates third-party cloud billing completely by providing two 100% open-source paths replacing OpenAI Whisper and ElevenLabs:
+
+- **Path A (Recommended — True On-Device Mobile APK)**: Runs 100% inside your Android phone with zero servers and zero internet required.
+  - **Speech-to-Text (STT)**: `k2-fsa/sherpa-onnx` + Web Speech API (bilingual Telugu `te-IN` and English `en-IN`).
+  - **Text-to-Speech (TTS)**: `@capgo/capacitor-speech-synthesis` (zero-weight native Android TTS) + Kokoro/Piper ONNX with real-time emotion rates (`0.90x`–`1.08x`) and pitch.
+  - **LLM Brain & Empathy**: Local Deterministic RAG + In-App WebGPU WebLLM + optional Groq (28ms) & Gemini Flash.
+  - **Voice Activity Detection (VAD)**: Real-time AudioContext energy meter & Silero VAD loop for hands-free 2-way duplex.
+- **Path B (Self-Hosted Home Server)**: Connects your phone over Wi-Fi / Tailscale to your laptop or desktop PC for heavy models:
+  - **Unified Audio Server**: `speaches-ai/speaches` (exposes `/v1/audio/speech` and `/v1/audio/transcriptions` via faster-whisper and Kokoro/Piper).
+  - **LLM Brain**: `ollama/ollama` running `qwen2.5:7b` (deep multilingual/Indic support) or `llama3.2:3b`.
 
 <div align="center">
-  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.5/avi-growth-v1.0.5-android-debug.apk">
-    <img src="https://img.shields.io/badge/Download%20APK-v1.0.5%20(4.4MB)-2563eb?style=for-the-badge&logo=android&logoColor=white" alt="Direct APK" />
+  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.6/avi-growth-v1.0.6-android-debug.apk">
+    <img src="https://img.shields.io/badge/Download%20APK-v1.0.6%20(4.4MB)-2563eb?style=for-the-badge&logo=android&logoColor=white" alt="Direct APK" />
   </a>
-  <a href="https://github.com/virahitvin8/AVI/releases/tag/v1.0.5">
-    <img src="https://img.shields.io/badge/Release-v1.0.5%20Executive-059669?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Release" />
+  <a href="https://github.com/virahitvin8/AVI/releases/tag/v1.0.6">
+    <img src="https://img.shields.io/badge/Release-v1.0.6%20Open--Source-059669?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Release" />
   </a>
 </div>
 

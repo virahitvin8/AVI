@@ -93,6 +93,7 @@ export function EdgeFloatingOverlay({
   onNavigateTab,
   languageMode,
   theme,
+  toggleInteractionMode = 'click-toggle',
   onPipelineStagePulse,
 }: EdgeFloatingOverlayProps) {
   const [holdProgress, setHoldProgress] = useState(0)
@@ -403,7 +404,7 @@ export function EdgeFloatingOverlay({
               if (toggleInteractionMode === 'click-toggle') {
                 if (pillState === 'listening') {
                   if (draftTranscript.trim()) {
-                    void handleSubmitCurrentTranscript()
+                    void handleConfirmTranscript()
                   } else {
                     stopBrowserMic()
                     setPillState(isSpeakingTts ? 'speaking' : 'idle')
@@ -433,7 +434,7 @@ export function EdgeFloatingOverlay({
                 e.preventDefault()
                 if (toggleInteractionMode === 'click-toggle') {
                   if (pillState === 'listening') {
-                    void handleSubmitCurrentTranscript()
+                    void handleConfirmTranscript()
                   } else {
                     activateListeningSheet()
                   }

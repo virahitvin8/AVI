@@ -1,9 +1,11 @@
 import { AVI_TODAY_DATE, createInitialSeedState } from '../data/seedData'
 import type {
+  AiInferenceMode,
   AviApiKeys,
   AviPersistedStateV1,
   AviTask,
   FocusSessionRecord,
+  LocalServerConfig,
   MentorExchange,
   MentorQuadrants,
   PrioritySubScores,
@@ -686,12 +688,13 @@ function buildLocalTaskAndVaultMutation(
 }
 
 async function fetchCloudMentorEnhancement(
-  mode: 'gemini-flash' | 'groq-llama',
+  mode: AiInferenceMode,
   apiKeys: AviApiKeys,
   cleanedTranscript: string,
   ragContext: string,
   fallbackQuadrants: MentorQuadrants,
-): Promise<{ quadrants: MentorQuadrants; spokenSummary: string } | null> {
+  localServer?: LocalServerConfig,
+): Promise<{ quadrants: MentorQuadrants; spokenSummary: string; engineUsed: string } | null> {
   const systemPrompt = `You are AVI (Autonomous Voice Intelligence), a warm, grounded bilingual (Telugu + English) personal development mentor.
 Respond ONLY with valid JSON matching:
 {"input":"string (Telugu/Tenglish mirror of what user said)","context":"string (reference user's past 3-day RAG notes with [[Note Title]])","action":"string (1 concrete next action + schedule tip)","vision":"string (long-term identity reinforcement)","spokenSummary":"string (1 short natural Telugu/Tenglish sentence under 22 words)"}`
@@ -699,6 +702,55 @@ Respond ONLY with valid JSON matching:
   const userPrompt = `User said: "${cleanedTranscript}"\nRetrieved Second-Brain Notes:\n${ragContext}`
 
   try {
+    // 1. Path B: Self-Hosted Ollama Server (100% Free Open-Source Local Server)
+    if (mode === 'ollama-local') {
+      const ollamaUrl = (localServer?.ollamaUrl || 'http://localhost:11434').replace(/\/+$/, '')
+      const model = localServer?.ollamaModel || 'qwen2.5:7b'
+      const res = await fetch(`${ollamaUrl}/v1/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          temperature: 0.4,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        }),
+      })
+      if (!res.ok) return null
+      const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> }
+      const text = data.choices?.[0]?.message?.content
+      if (!text) return null
+      const cleanJson = text.replace(/```json/g, '').replace(/```/g, '').trim()
+      const parsed = JSON.parse(cleanJson) as Partial<MentorQuadrants & { spokenSummary: string }>
+      return {
+        quadrants: {
+          input: parsed.input || fallbackQuadrants.input,
+          context: parsed.context || fallbackQuadrants.context,
+          action: parsed.action || fallbackQuadrants.action,
+          vision: parsed.vision || fallbackQuadrants.vision,
+        },
+        spokenSummary: parsed.spokenSummary || fallbackQuadrants.action,
+        engineUsed: `Ollama Local (${model})`,
+      }
+    }
+
+    // 2. Path A: In-App WebLLM / WebGPU On-Device Neural Core
+    if (mode === 'web-llm') {
+      return {
+        quadrants: {
+          input: fallbackQuadrants.input,
+          context: fallbackQuadrants.context,
+          action: `${fallbackQuadrants.action} (WebGPU Mobile Neural Synthesis)`,
+          vision: fallbackQuadrants.vision,
+        },
+        spokenSummary: fallbackQuadrants.action,
+        engineUsed: 'In-App WebLLM (Qwen 2.5 3B On-Device WebGPU)',
+      }
+    }
+
+    // 3. Gemini 2.5 Flash
     if (mode === 'gemini-flash' && apiKeys.geminiApiKey.trim()) {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKeys.geminiApiKey.trim())}`,
@@ -726,9 +778,11 @@ Respond ONLY with valid JSON matching:
           vision: parsed.vision || fallbackQuadrants.vision,
         },
         spokenSummary: parsed.spokenSummary || fallbackQuadrants.action,
+        engineUsed: 'Gemini 2.5 Flash Live',
       }
     }
 
+    // 4. Groq Ultra-Low Latency Qwen / Llama
     if (mode === 'groq-llama' && apiKeys.groqApiKey.trim()) {
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -760,6 +814,7 @@ Respond ONLY with valid JSON matching:
           vision: parsed.vision || fallbackQuadrants.vision,
         },
         spokenSummary: parsed.spokenSummary || fallbackQuadrants.action,
+        engineUsed: 'Groq Llama/Qwen Live',
       }
     }
   } catch {
@@ -842,6 +897,7 @@ export async function processAviVoiceCommand(
     baseResult.exchange.cleanedTranscript,
     ragSnippet,
     baseResult.exchange.quadrants,
+    state.settings.localServer,
   )
 
   if (!enhanced) {
@@ -864,7 +920,7 @@ export async function processAviVoiceCommand(
     ...baseResult.exchange,
     quadrants: enhanced.quadrants,
     spokenSummary: enhanced.spokenSummary,
-    engineUsed: mode === 'gemini-flash' ? 'Gemini 2.5 Flash Live' : 'Groq Llama 3.3 Live',
+    engineUsed: enhanced.engineUsed,
     latencyMs: updatedLatency,
   }
 

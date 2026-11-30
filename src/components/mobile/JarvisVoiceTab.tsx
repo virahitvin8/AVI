@@ -41,6 +41,7 @@ import type {
 } from '../../types/personalOs'
 import type { LiveWeatherInfo } from '../../services/publicApisService'
 import { lookupConceptDefinition } from '../../services/publicApisService'
+import { VoiceActivityDetector } from '../../services/nativeAudioService'
 import {
   analyzeHumanEmotion,
   generateHumanVoiceResponse,
@@ -141,6 +142,19 @@ export function JarvisVoiceTab({
 
   const recognitionRef = useRef<any>(null)
   const autoRestartTimerRef = useRef<any>(null)
+  const latestTranscriptRef = useRef<string>('')
+  const vadRef = useRef<VoiceActivityDetector | null>(null)
+
+  useEffect(() => {
+    return () => {
+      vadRef.current?.stop()
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.abort()
+        } catch {}
+      }
+    }
+  }, [])
 
   const addLog = (
     sender: 'USER' | 'AVI' | 'SYSTEM',
@@ -155,7 +169,7 @@ export function JarvisVoiceTab({
     ])
   }
 
-  // Handle Speech Recognition
+  // Handle Speech Recognition with On-Device VAD
   const startRecording = () => {
     if (isRecording) return
     const SpeechRecognition =
@@ -177,6 +191,8 @@ export function JarvisVoiceTab({
       rec.interimResults = true
       rec.lang = 'en-IN'
 
+      latestTranscriptRef.current = ''
+
       rec.onstart = () => {
         setIsRecording(true)
         setTranscript('')
@@ -187,27 +203,46 @@ export function JarvisVoiceTab({
           .map((r: any) => r[0].transcript)
           .join('')
         setTranscript(text)
+        latestTranscriptRef.current = text
       }
 
       rec.onend = () => {
         setIsRecording(false)
-        if (transcript.trim()) {
-          handleProcessVoiceInput(transcript)
+        vadRef.current?.stop()
+        const finalUtterance = latestTranscriptRef.current.trim()
+        if (finalUtterance) {
+          handleProcessVoiceInput(finalUtterance)
         }
       }
 
       rec.onerror = () => {
         setIsRecording(false)
+        vadRef.current?.stop()
       }
 
       recognitionRef.current = rec
       rec.start()
+
+      // Engage Voice Activity Detection for Hands-Free Duplex
+      if (toggleMode === 'continuous') {
+        const vad = new VoiceActivityDetector({
+          silenceTimeoutMs: 1800,
+          onSpeechEnd: () => {
+            if (latestTranscriptRef.current.trim()) {
+              stopRecording()
+            }
+          },
+        })
+        vadRef.current = vad
+        vad.start().catch(() => {})
+      }
     } catch {
       setIsRecording(false)
     }
   }
 
   const stopRecording = () => {
+    vadRef.current?.stop()
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop()

@@ -106,7 +106,7 @@ export interface MentorExchange {
   citations: string[]
   priorityShuffled: boolean
   topTaskScoreAfter: number | null
-  engineUsed: 'AVI Local Deterministic RAG' | 'Gemini 2.5 Flash Live' | 'Groq Llama 3.3 Live'
+  engineUsed: string
   latencyMs: PipelineLatencyMs
 }
 
@@ -118,6 +118,7 @@ export interface LocalServerConfig {
   speachesUrl: string
   useSpeachesAudio: boolean
   vadEnabled: boolean
+  activeStackPath: 'path-a-ondevice' | 'path-b-homeserver'
 }
 
 export interface AviSettings {

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { PhoneSimulator } from './components/mobile/PhoneSimulator'
 import { ArchitectureStudio } from './components/studio/ArchitectureStudio'
+import { speakNativeText, stopNativeText } from './services/nativeAudioService'
 import {
   clearAviApiKeys,
   completeForestFocusSession,
@@ -55,13 +56,7 @@ export default function App() {
   }, [aviState])
 
   const stopTts = useCallback(() => {
-    try {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel()
-      }
-    } catch {
-      // Ignore unsupported speechSynthesis
-    }
+    stopNativeText()
     setIsSpeakingTts(false)
   }, [])
 
@@ -71,34 +66,23 @@ export default function App() {
         options?.onEnd?.()
         return
       }
-      try {
-        if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-          options?.onEnd?.()
-          return
-        }
-        window.speechSynthesis.cancel()
-        const utter = new SpeechSynthesisUtterance(text)
-        const hasTelugu = /[\u0C00-\u0C7F]/.test(text)
-        utter.lang = hasTelugu ? 'te-IN' : 'en-IN'
-        utter.rate = options?.rate ?? 1.02
-        utter.pitch = options?.pitch ?? 1.0
-        utter.onstart = () => setIsSpeakingTts(true)
-        utter.onend = () => {
+      speakNativeText(text, {
+        rate: options?.rate ?? 1.02,
+        pitch: options?.pitch ?? 1.0,
+        speachesUrl: aviState.settings.localServer?.speachesUrl,
+        useSpeaches: aviState.settings.localServer?.useSpeachesAudio,
+        onStart: () => setIsSpeakingTts(true),
+        onEnd: () => {
           setIsSpeakingTts(false)
           options?.onEnd?.()
-        }
-        utter.onerror = () => {
+        },
+        onError: () => {
           setIsSpeakingTts(false)
           options?.onEnd?.()
-        }
-        setIsSpeakingTts(true)
-        window.speechSynthesis.speak(utter)
-      } catch {
-        setIsSpeakingTts(false)
-        options?.onEnd?.()
-      }
+        },
+      })
     },
-    [aviState.settings.ttsEnabled],
+    [aviState.settings.ttsEnabled, aviState.settings.localServer],
   )
 
   const handleSubmitVoiceTranscript = useCallback(

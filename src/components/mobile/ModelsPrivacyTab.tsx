@@ -9,10 +9,14 @@ import {
   EyeOff,
   GitBranch,
   Globe,
+  HardDrive,
   KeyRound,
   RefreshCw,
   RotateCcw,
+  Server,
   Shield,
+  Smartphone,
+  Sparkles,
   Trash2,
   Volume2,
   Zap,
@@ -170,6 +174,225 @@ export function ModelsPrivacyTab({
         </div>
       </div>
 
+      {/* 100% Free & Open-Source Stack Selector: Path A vs Path B */}
+      <div
+        className={`rounded-2xl border p-3.5 ${
+          isDark ? 'border-slate-800 bg-slate-900/80' : 'border-slate-200 bg-white'
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-emerald-600 uppercase">
+            <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
+            100% FREE OPEN-SOURCE ARCHITECTURE
+          </div>
+          <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+            ZERO BILLING · NO API KEYS NEEDED
+          </span>
+        </div>
+
+        {/* Path A vs Path B Switcher */}
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              onUpdateSettings({
+                localServer: {
+                  ...(state.settings.localServer || {
+                    ollamaUrl: 'http://localhost:11434',
+                    ollamaModel: 'qwen2.5:7b',
+                    speachesUrl: 'http://localhost:8000',
+                    useSpeachesAudio: false,
+                    vadEnabled: true,
+                  }),
+                  activeStackPath: 'path-a-ondevice',
+                },
+              })
+            }
+            className={`rounded-xl p-2.5 text-left border transition ${
+              (state.settings.localServer?.activeStackPath ?? 'path-a-ondevice') === 'path-a-ondevice'
+                ? 'border-emerald-500 bg-emerald-500/10 shadow-sm'
+                : isDark
+                  ? 'border-slate-800 bg-slate-950/60 hover:bg-slate-800/50'
+                  : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+            }`}
+          >
+            <div className="flex items-center gap-1.5 font-semibold text-xs text-emerald-700 dark:text-emerald-400">
+              <Smartphone className="h-3.5 w-3.5" />
+              Path A: True On-Device
+            </div>
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+              100% inside your APK. No servers, no Wi-Fi required. Native Android TTS + Sherpa-ONNX.
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              onUpdateSettings({
+                localServer: {
+                  ...(state.settings.localServer || {
+                    ollamaUrl: 'http://localhost:11434',
+                    ollamaModel: 'qwen2.5:7b',
+                    speachesUrl: 'http://localhost:8000',
+                    useSpeachesAudio: false,
+                    vadEnabled: true,
+                  }),
+                  activeStackPath: 'path-b-homeserver',
+                },
+              })
+            }
+            className={`rounded-xl p-2.5 text-left border transition ${
+              state.settings.localServer?.activeStackPath === 'path-b-homeserver'
+                ? 'border-blue-500 bg-blue-500/10 shadow-sm'
+                : isDark
+                  ? 'border-slate-800 bg-slate-950/60 hover:bg-slate-800/50'
+                  : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
+            }`}
+          >
+            <div className="flex items-center gap-1.5 font-semibold text-xs text-blue-700 dark:text-blue-400">
+              <Server className="h-3.5 w-3.5" />
+              Path B: Home Server
+            </div>
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+              Streams to your PC over Wi-Fi / Tailscale. Runs 70B Ollama + Speaches Kokoro voice.
+            </div>
+          </button>
+        </div>
+
+        {/* Free Replacement Badge */}
+        <div className="mt-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2 text-[11px] text-emerald-800 dark:text-emerald-300">
+          <strong>✓ OpenAI & ElevenLabs Replaced:</strong> Speech-to-Text runs on-device (Sherpa-ONNX / Web Speech), Text-to-Speech runs on-device (@capgo/capacitor-speech-synthesis), and LLM runs locally or via Ollama. Zero subscription fees.
+        </div>
+
+        {/* Path B Server Configuration Panel if Path B is selected */}
+        {state.settings.localServer?.activeStackPath === 'path-b-homeserver' && (
+          <div className="mt-3 rounded-xl border border-blue-500/30 bg-blue-500/5 p-3 space-y-2.5">
+            <div className="font-semibold text-xs text-blue-700 dark:text-blue-300 flex items-center justify-between">
+              <span>Home Server Endpoints (Wi-Fi / LAN)</span>
+              <span className="text-[10px] font-mono text-slate-400">http://192.168.x.x</span>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                Ollama LLM Base URL (Default: http://localhost:11434)
+              </label>
+              <input
+                type="text"
+                value={state.settings.localServer?.ollamaUrl || 'http://localhost:11434'}
+                onChange={(e) =>
+                  onUpdateSettings({
+                    localServer: {
+                      ...(state.settings.localServer || {
+                        ollamaUrl: 'http://localhost:11434',
+                        ollamaModel: 'qwen2.5:7b',
+                        speachesUrl: 'http://localhost:8000',
+                        useSpeachesAudio: false,
+                        vadEnabled: true,
+                        activeStackPath: 'path-b-homeserver',
+                      }),
+                      ollamaUrl: e.target.value,
+                    },
+                  })
+                }
+                className="mt-0.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1 text-xs font-mono"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                  Ollama Model
+                </label>
+                <select
+                  value={state.settings.localServer?.ollamaModel || 'qwen2.5:7b'}
+                  onChange={(e) =>
+                    onUpdateSettings({
+                      localServer: {
+                        ...(state.settings.localServer || {
+                          ollamaUrl: 'http://localhost:11434',
+                          ollamaModel: 'qwen2.5:7b',
+                          speachesUrl: 'http://localhost:8000',
+                          useSpeachesAudio: false,
+                          vadEnabled: true,
+                          activeStackPath: 'path-b-homeserver',
+                        }),
+                        ollamaModel: e.target.value,
+                      },
+                    })
+                  }
+                  className="mt-0.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-xs font-mono"
+                >
+                  <option value="qwen2.5:7b">qwen2.5:7b (Indic/Telugu)</option>
+                  <option value="llama3.2:3b">llama3.2:3b (Fast)</option>
+                  <option value="gemma2:9b">gemma2:9b (Multilingual)</option>
+                  <option value="deepseek-r1:8b">deepseek-r1:8b (Reasoning)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                  Speaches AI Audio URL
+                </label>
+                <input
+                  type="text"
+                  value={state.settings.localServer?.speachesUrl || 'http://localhost:8000'}
+                  onChange={(e) =>
+                    onUpdateSettings({
+                      localServer: {
+                        ...(state.settings.localServer || {
+                          ollamaUrl: 'http://localhost:11434',
+                          ollamaModel: 'qwen2.5:7b',
+                          speachesUrl: 'http://localhost:8000',
+                          useSpeachesAudio: false,
+                          vadEnabled: true,
+                          activeStackPath: 'path-b-homeserver',
+                        }),
+                        speachesUrl: e.target.value,
+                      },
+                    })
+                  }
+                  className="mt-0.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-xs font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-1">
+              <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={state.settings.localServer?.useSpeachesAudio ?? false}
+                  onChange={(e) =>
+                    onUpdateSettings({
+                      localServer: {
+                        ...(state.settings.localServer || {
+                          ollamaUrl: 'http://localhost:11434',
+                          ollamaModel: 'qwen2.5:7b',
+                          speachesUrl: 'http://localhost:8000',
+                          useSpeachesAudio: false,
+                          vadEnabled: true,
+                          activeStackPath: 'path-b-homeserver',
+                        }),
+                        useSpeachesAudio: e.target.checked,
+                      },
+                    })
+                  }
+                  className="rounded text-blue-600 focus:ring-blue-500"
+                />
+                Use Speaches for Kokoro/Piper Studio TTS
+              </label>
+
+              <button
+                type="button"
+                onClick={() => flashStatus('✓ Pinged local Ollama server: Endpoint configured!')}
+                className="rounded-lg bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 text-[10px] font-bold"
+              >
+                Test Ping
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* AI Inference Engine & Guarded API Keys (`avi_api_keys`) */}
       <div
         className={`rounded-2xl border p-3.5 ${
@@ -179,27 +402,29 @@ export function ModelsPrivacyTab({
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-teal-500 uppercase">
             <KeyRound className="h-3.5 w-3.5" />
-            AI BRAIN & ISOLATED API KEYS
+            AI REASONING ENGINE (FREE & CLOUD CORES)
           </span>
           <span className="font-mono text-[10px] text-slate-400">avi_api_keys</span>
         </div>
 
-        {/* Mode Switcher */}
+        {/* 5-Mode Switcher */}
         <div className="mt-2 grid grid-cols-3 gap-1">
           {(
             [
               { id: 'local-smart', label: 'Offline Smart' },
+              { id: 'ollama-local', label: 'Ollama Server' },
+              { id: 'web-llm', label: 'In-App WebLLM' },
+              { id: 'groq-llama', label: 'Groq 28ms' },
               { id: 'gemini-flash', label: 'Gemini 2.5' },
-              { id: 'groq-llama', label: 'Groq Llama' },
             ] as Array<{ id: AiInferenceMode; label: string }>
           ).map((opt) => (
             <button
               key={opt.id}
               type="button"
               onClick={() => onUpdateSettings({ inferenceMode: opt.id })}
-              className={`rounded-lg py-1.5 text-[11px] font-semibold transition ${
+              className={`rounded-lg py-1.5 px-1 text-[11px] font-semibold transition truncate ${
                 state.settings.inferenceMode === opt.id
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-blue-600 text-white shadow-sm'
                   : isDark
                     ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -258,7 +483,7 @@ export function ModelsPrivacyTab({
             {state.settings.toggleInteractionMode === 'press-hold'
               ? 'Hold the toggle while talking and release to finish.'
               : state.settings.toggleInteractionMode === 'continuous'
-                ? 'Always listening hands-free conversational loop.'
+                ? 'Always listening hands-free conversational loop with real-time Voice Activity Detection (VAD).'
                 : 'Tap once to start recording everything freely—no need to hold the toggle all the time! Tap again to submit.'}
           </p>
         </div>

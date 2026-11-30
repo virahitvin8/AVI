@@ -169,6 +169,7 @@ export async function generateHumanVoiceResponse({
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(geminiKey)}`,
         {
           method: 'POST',
+          signal: AbortSignal.timeout(3500),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [
@@ -212,6 +213,7 @@ export async function generateHumanVoiceResponse({
       const systemPrompt = buildEmotionalPersonaPrompt(persona, analysis.emotion)
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
+        signal: AbortSignal.timeout(3500),
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${groqKey}`,
