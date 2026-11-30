@@ -66,22 +66,36 @@ export default function App() {
   }, [])
 
   const speakText = useCallback(
-    (text: string) => {
-      if (!aviState.settings.ttsEnabled) return
+    (text: string, options?: { rate?: number; pitch?: number; onEnd?: () => void }) => {
+      if (!aviState.settings.ttsEnabled) {
+        options?.onEnd?.()
+        return
+      }
       try {
-        if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+          options?.onEnd?.()
+          return
+        }
         window.speechSynthesis.cancel()
         const utter = new SpeechSynthesisUtterance(text)
         const hasTelugu = /[\u0C00-\u0C7F]/.test(text)
         utter.lang = hasTelugu ? 'te-IN' : 'en-IN'
-        utter.rate = 1.02
+        utter.rate = options?.rate ?? 1.02
+        utter.pitch = options?.pitch ?? 1.0
         utter.onstart = () => setIsSpeakingTts(true)
-        utter.onend = () => setIsSpeakingTts(false)
-        utter.onerror = () => setIsSpeakingTts(false)
+        utter.onend = () => {
+          setIsSpeakingTts(false)
+          options?.onEnd?.()
+        }
+        utter.onerror = () => {
+          setIsSpeakingTts(false)
+          options?.onEnd?.()
+        }
         setIsSpeakingTts(true)
         window.speechSynthesis.speak(utter)
       } catch {
         setIsSpeakingTts(false)
+        options?.onEnd?.()
       }
     },
     [aviState.settings.ttsEnabled],

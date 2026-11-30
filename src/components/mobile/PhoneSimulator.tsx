@@ -60,7 +60,10 @@ interface PhoneSimulatorProps {
   onClearApiKeys: () => void
   onResetDemoState: () => void
   isSpeakingTts: boolean
-  onSpeakText: (text: string) => void
+  onSpeakText: (
+    text: string,
+    options?: { rate?: number; pitch?: number; onEnd?: () => void },
+  ) => void
   onStopTts: () => void
   languageMode: LanguageMode
   theme: ThemeMode
@@ -389,6 +392,8 @@ export function PhoneSimulator({
                 <JarvisVoiceTab
                   tasks={state.tasks}
                   habitStreakDays={state.habitStreakDays}
+                  apiKeys={apiKeys}
+                  onSaveApiKeys={onSaveApiKeys}
                   onStartFocusForTask={(taskId) => {
                     onStartFocusForTask(taskId)
                     onSelectTab('focus')

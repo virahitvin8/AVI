@@ -125,9 +125,25 @@ export interface AviPersistedStateV1 {
   lastShuffleNotice: string | null
 }
 
+export type HumanEmotionState =
+  | 'neutral'
+  | 'curious'
+  | 'stressed'
+  | 'excited'
+  | 'fatigued'
+  | 'reflective'
+
+export type PersonaMode =
+  | 'jarvis'
+  | 'empathetic-friend'
+  | 'stoic-mentor'
+  | 'zen-guide'
+
 export interface AviApiKeys {
   geminiApiKey: string
   groqApiKey: string
+  elevenLabsApiKey?: string
+  openAiApiKey?: string
   storageScope: ApiKeyStorageScope
 }
 

@@ -126,13 +126,20 @@ export function loadAviApiKeys(
   const sStore = sessionStore === undefined ? getBrowserStorage('session') : sessionStore
   const lStore = localStore === undefined ? getBrowserStorage('local') : localStore
 
+  const envGemini = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GEMINI_API_KEY) || ''
+  const envGroq = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GROQ_API_KEY) || ''
+  const envEleven = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_ELEVENLABS_API_KEY) || ''
+  const envOpenAi = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_OPENAI_API_KEY) || ''
+
   try {
     const sessionRaw = sStore?.getItem(AVI_API_KEYS_STORAGE_KEY)
     if (sessionRaw) {
       const parsed = JSON.parse(sessionRaw) as Partial<AviApiKeys>
       return {
-        geminiApiKey: typeof parsed.geminiApiKey === 'string' ? parsed.geminiApiKey : '',
-        groqApiKey: typeof parsed.groqApiKey === 'string' ? parsed.groqApiKey : '',
+        geminiApiKey: typeof parsed.geminiApiKey === 'string' && parsed.geminiApiKey ? parsed.geminiApiKey : envGemini,
+        groqApiKey: typeof parsed.groqApiKey === 'string' && parsed.groqApiKey ? parsed.groqApiKey : envGroq,
+        elevenLabsApiKey: typeof parsed.elevenLabsApiKey === 'string' && parsed.elevenLabsApiKey ? parsed.elevenLabsApiKey : envEleven,
+        openAiApiKey: typeof parsed.openAiApiKey === 'string' && parsed.openAiApiKey ? parsed.openAiApiKey : envOpenAi,
         storageScope: 'session',
       }
     }
@@ -141,19 +148,23 @@ export function loadAviApiKeys(
     if (localRaw) {
       const parsed = JSON.parse(localRaw) as Partial<AviApiKeys>
       return {
-        geminiApiKey: typeof parsed.geminiApiKey === 'string' ? parsed.geminiApiKey : '',
-        groqApiKey: typeof parsed.groqApiKey === 'string' ? parsed.groqApiKey : '',
+        geminiApiKey: typeof parsed.geminiApiKey === 'string' && parsed.geminiApiKey ? parsed.geminiApiKey : envGemini,
+        groqApiKey: typeof parsed.groqApiKey === 'string' && parsed.groqApiKey ? parsed.groqApiKey : envGroq,
+        elevenLabsApiKey: typeof parsed.elevenLabsApiKey === 'string' && parsed.elevenLabsApiKey ? parsed.elevenLabsApiKey : envEleven,
+        openAiApiKey: typeof parsed.openAiApiKey === 'string' && parsed.openAiApiKey ? parsed.openAiApiKey : envOpenAi,
         storageScope: 'local',
       }
     }
   } catch {
-    // Return empty default keys on malformed JSON
+    // Return default keys on malformed JSON
   }
 
   return {
-    geminiApiKey: '',
-    groqApiKey: '',
-    storageScope: 'session',
+    geminiApiKey: envGemini,
+    groqApiKey: envGroq,
+    elevenLabsApiKey: envEleven,
+    openAiApiKey: envOpenAi,
+    storageScope: 'local',
   }
 }
 
@@ -194,7 +205,9 @@ export function clearAviApiKeys(
   return {
     geminiApiKey: '',
     groqApiKey: '',
-    storageScope: 'session',
+    elevenLabsApiKey: '',
+    openAiApiKey: '',
+    storageScope: 'local',
   }
 }
 

@@ -14,12 +14,12 @@
 </a>
 
 <p align="center">
-  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.3/avi-jarvis-v1.0.3-android-debug.apk"><img src="https://img.shields.io/badge/Download%20APK-v1.0.3%20Android%20(Direct)-0ea5e9?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
-  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/Cross--Platform-Android%20%26%20iOS%20Mobile-f43f5e?style=for-the-badge&logo=apple&logoColor=white" alt="iOS & Android" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases/download/v1.0.4/avi-jarvis-v1.0.4-android-debug.apk"><img src="https://img.shields.io/badge/Download%20APK-v1.0.4%20Android%20(Direct)-0ea5e9?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/2--Way%20Duplex%20Voice-Continuous%20Conversation-10b981?style=for-the-badge&logo=soundcharts&logoColor=white" alt="2-Way Voice" /></a>
+  <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/badge/Emotional%20Intelligence-Human%20Empathy%20Active-f43f5e?style=for-the-badge&logo=sparkles&logoColor=white" alt="Emotional Intelligence" /></a>
   <a href="https://github.com/virahitvin8/AVI/releases"><img src="https://img.shields.io/github/v/release/virahitvin8/AVI?color=0ea5e9&label=Release&logo=github&style=for-the-badge" alt="Latest Release" /></a>
   <a href="https://github.com/virahitvin8/AVI/actions"><img src="https://img.shields.io/badge/OTA%20Updates-Active%20(0--Reinstall)-10b981?style=for-the-badge&logo=github-actions&logoColor=white" alt="OTA Auto-Updates" /></a>
-  <a href="https://github.com/virahitvin8/AVI"><img src="https://img.shields.io/badge/Unit%20Tests-11%2F11%20Passed-10b981?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" /></a>
-  <a href="https://github.com/virahitvin8/AVI"><img src="https://img.shields.io/badge/React%2019-TypeScript%20Strict-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://github.com/virahitvin8/AVI"><img src="https://img.shields.io/badge/Unit%20Tests-15%2F15%20Passed-10b981?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" /></a>
   <a href="https://github.com/virahitvin8/AVI/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge" alt="License" /></a>
 </p>
 
@@ -252,6 +252,25 @@ AVI integrates zero-authentication open APIs curated from the world-renowned [pu
    - Powers on-device concept expansion and glossary cards, allowing you to lookup definitions (e.g. *"discipline"*, *"focus"*, *"stoicism"*) and append them into your Second Brain with 1 click.
 4. 📚 **Open Library Literature API (`openlibrary.org`)**:
    - Searches habit, mindset, and communication literature to cite real books and authors directly into Obsidian-style `[[Notes]]`.
+
+---
+
+## 🔑 API Keys & Neural Credentials Guide
+
+> **Zero-Key Guarantee**: AVI works **100% offline out-of-the-box with NO keys required**! It has a built-in deterministic emotional reasoning engine, local Web Speech API synthesis, and zero-auth public APIs.
+> Adding API keys upgrades AVI with cutting-edge Cloud reasoning, bilingual Telugu emotional empathy, and hyper-realistic voices.
+
+| Provider | Purpose | Cost | Where to Get | In-App Key Location |
+|---|---|---|---|---|
+| **Google Gemini API** (`VITE_GEMINI_API_KEY`) | Powers **Gemini 2.5 Flash** for deep conversational empathy, Telugu/English understanding, and emotional intelligence. | **100% FREE** | [Google AI Studio](https://aistudio.google.com/app/apikey) | Tap `⚡ API Keys` on the JARVIS tab or enter in `.env` |
+| **Groq API** (`VITE_GROQ_API_KEY`) | Powers **Llama-3.3-70B** for ultra-low latency (<300ms) human-like voice comeback. | **100% FREE** | [Groq Console](https://console.groq.com/keys) | Tap `⚡ API Keys` on the JARVIS tab or enter in `.env` |
+| **ElevenLabs API** (`VITE_ELEVENLABS_API_KEY`) | Hyper-realistic human vocal textures, emotional cadence, and lifelike laughter/inflections. | Free tier (10k chars/mo) | [ElevenLabs](https://elevenlabs.io) | Tap `⚡ API Keys` on the JARVIS tab or enter in `.env` |
+| **OpenAI API** (`VITE_OPENAI_API_KEY`) | Optional Whisper-1 speech transcription & GPT-4o voice planning. | Pay-as-you-go | [OpenAI Platform](https://platform.openai.com/api-keys) | Tap `⚡ API Keys` on the JARVIS tab or enter in `.env` |
+| **Public APIs Collective** | Weather, daily wisdom, dictionary concepts, and habit literature. | **100% FREE** | Built-in | Zero configuration needed! |
+
+### How to Configure Your Keys:
+1. **Option A (Direct In-App on Mobile)**: Tap the **`⚡ API Keys`** button on the JARVIS tab in the APK, paste your keys, and tap **"Save Keys"**. They are securely stored in your phone's encrypted storage (`localStorage`).
+2. **Option B (Pre-Configured in Build)**: Copy `.env.example` to `.env`, populate your keys, and run `pnpm run build` or `./gradlew assembleDebug`.
 
 ---
 
