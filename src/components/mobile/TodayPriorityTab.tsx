@@ -63,18 +63,21 @@ export function TodayPriorityTab({
 
   return (
     <div className="space-y-3.5 pb-6">
-      {/* Header Summary Card */}
+      {/* Header Summary Card in Frosted Glass */}
       <div
-        className={`rounded-2xl border p-3.5 ${
-          isDark ? 'border-slate-800 bg-slate-900/75' : 'border-slate-200 bg-slate-50'
+        className={`rounded-3xl border p-4 shadow-lg shadow-blue-500/5 backdrop-blur-xl ${
+          isDark ? 'border-slate-800 bg-slate-900/80' : 'border-white/90 bg-white/85'
         }`}
       >
         <div className="flex items-start justify-between gap-2">
           <div>
-            <div className="font-mono text-[10px] font-semibold tracking-wider text-blue-500 uppercase">
-              NOTION DAILY HUB · AUTO-SHUFFLE
+            <div className="font-hand text-2xl font-bold tracking-wide text-blue-600">
+              daily priorities &amp; time anchors
             </div>
-            <h2 className="telugu-safe mt-0.5 text-base font-bold">
+            <div className="font-mono text-[10px] font-semibold tracking-wider text-slate-400 uppercase -mt-0.5">
+              NOTION-STYLE COMPOSABLE BOARD · 0-100 AUTO-SHUFFLE
+            </div>
+            <h2 className="telugu-safe mt-1 text-sm font-bold text-slate-800 dark:text-slate-100">
               {languageMode === 'te'
                 ? 'ఈరోజు ప్రయారిటీ ప్లాన్'
                 : languageMode === 'en'
@@ -83,14 +86,14 @@ export function TodayPriorityTab({
             </h2>
           </div>
           <div
-            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1 rounded-2xl border px-2.5 py-1 text-xs font-semibold shadow-2xs ${
               isDark
                 ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-                : 'border-amber-300 bg-amber-50 text-amber-800'
+                : 'border-amber-200 bg-amber-50 text-amber-800'
             }`}
           >
-            <Flame className="h-3.5 w-3.5" />
-            <span>{habitStreakDays}d</span>
+            <Flame className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+            <span className="font-bold">{habitStreakDays}d streak</span>
           </div>
         </div>
 

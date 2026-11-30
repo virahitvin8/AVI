@@ -1,95 +1,108 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
-    <!-- Background Gradient -->
-    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-      <stop offset="0%" stop-color="#0F172A" />
-      <stop offset="70%" stop-color="#090D16" />
-      <stop offset="100%" stop-color="#020617" />
-    </radialGradient>
+    <!-- Vibrant Master Background Gradient -->
+    <linearGradient id="glassBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A" />
+      <stop offset="35%" stop-color="#1D4ED8" />
+      <stop offset="70%" stop-color="#4338CA" />
+      <stop offset="100%" stop-color="#064E3B" />
+    </linearGradient>
 
-    <!-- Glowing Orb Gradients -->
-    <linearGradient id="orbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <!-- Glass Specular Highlight -->
+    <linearGradient id="specularGlint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65" />
+      <stop offset="30%" stop-color="#60A5FA" stop-opacity="0.3" />
+      <stop offset="60%" stop-color="#A78BFA" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0" />
+    </linearGradient>
+
+    <!-- Luminous Core Voice Orb -->
+    <linearGradient id="vocalCore" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#38BDF8" />
-      <stop offset="45%" stop-color="#2563EB" />
-      <stop offset="85%" stop-color="#7C3AED" />
+      <stop offset="35%" stop-color="#2563EB" />
+      <stop offset="75%" stop-color="#7C3AED" />
       <stop offset="100%" stop-color="#10B981" />
     </linearGradient>
 
-    <linearGradient id="leafGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+    <!-- Emerald Growth Leaves -->
+    <linearGradient id="growthSprout" x1="0%" y1="100%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#059669" />
       <stop offset="50%" stop-color="#10B981" />
-      <stop offset="100%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#6EE7B7" />
     </linearGradient>
 
-    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <!-- Soundwave Glow -->
+    <linearGradient id="soundGlow" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.9" />
-      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.3" />
+      <stop offset="50%" stop-color="#A855F7" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.9" />
     </linearGradient>
 
-    <!-- Glow Filter -->
-    <filter id="coreGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="16" result="blur" />
+    <!-- Filters for Radiant Glow -->
+    <filter id="radiantGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14" result="blur" />
       <feComposite in="SourceGraphic" in2="blur" operator="over" />
     </filter>
 
-    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="24" result="blur2" />
+    <filter id="softAura" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="22" result="blur2" />
       <feComposite in="SourceGraphic" in2="blur2" operator="over" />
     </filter>
   </defs>
 
-  <!-- Background Base Container -->
-  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="4" />
+  <!-- Base Glass Squircle with Specular Border -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#glassBase)" />
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#specularGlint)" />
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-opacity="0.4" />
 
-  <!-- Subtle Outer Voice Energy Waves -->
-  <circle cx="256" cy="270" r="195" fill="none" stroke="url(#waveGrad)" stroke-width="2.5" stroke-dasharray="8 12" opacity="0.4" />
-  <circle cx="256" cy="270" r="165" fill="none" stroke="url(#waveGrad)" stroke-width="3.5" stroke-dasharray="14 10" opacity="0.6" />
+  <!-- Outer Glass Bevel Reflection Arc -->
+  <path d="M 36 124 C 36 65, 80 36, 140 36 L 372 36 C 432 36, 476 65, 476 124 C 410 100, 102 100, 36 124 Z" fill="#FFFFFF" fill-opacity="0.18" />
 
-  <!-- Ambient Soundwave Rays (Left & Right) -->
-  <g opacity="0.85" stroke-linecap="round" stroke-width="6">
-    <!-- Left Waves -->
-    <line x1="90" y1="270" x2="110" y2="270" stroke="#38BDF8" />
-    <line x1="72" y1="270" x2="72" y2="270" stroke="#38BDF8" stroke-width="8" />
-    <line x1="120" y1="250" x2="140" y2="250" stroke="#60A5FA" opacity="0.7" stroke-width="4" />
-    <line x1="120" y1="290" x2="140" y2="290" stroke="#60A5FA" opacity="0.7" stroke-width="4" />
+  <!-- Harmonic Vocal Resonance Rings -->
+  <circle cx="256" cy="256" r="185" fill="none" stroke="url(#soundGlow)" stroke-width="2.5" stroke-dasharray="10 14" opacity="0.4" />
+  <circle cx="256" cy="256" r="152" fill="none" stroke="url(#soundGlow)" stroke-width="4" stroke-dasharray="16 12" opacity="0.65" />
+  <circle cx="256" cy="256" r="120" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round" opacity="0.85" filter="url(#radiantGlow)" />
 
-    <!-- Right Waves -->
-    <line x1="402" y1="270" x2="422" y2="270" stroke="#818CF8" />
-    <line x1="440" y1="270" x2="440" y2="270" stroke="#818CF8" stroke-width="8" />
-    <line x1="372" y1="250" x2="392" y2="250" stroke="#A78BFA" opacity="0.7" stroke-width="4" />
-    <line x1="372" y1="290" x2="392" y2="290" stroke="#A78BFA" opacity="0.7" stroke-width="4" />
+  <!-- Ambient Soundwave Bars (Left & Right) -->
+  <g stroke-linecap="round" stroke-width="7" opacity="0.9">
+    <!-- Left Equalizer Pulse -->
+    <line x1="84" y1="256" x2="108" y2="256" stroke="#38BDF8" />
+    <line x1="64" y1="256" x2="72" y2="256" stroke="#38BDF8" stroke-width="9" />
+    <line x1="116" y1="230" x2="136" y2="230" stroke="#60A5FA" stroke-width="5" />
+    <line x1="116" y1="282" x2="136" y2="282" stroke="#60A5FA" stroke-width="5" />
+
+    <!-- Right Equalizer Pulse -->
+    <line x1="404" y1="256" x2="428" y2="256" stroke="#34D399" />
+    <line x1="440" y1="256" x2="448" y2="256" stroke="#34D399" stroke-width="9" />
+    <line x1="376" y1="230" x2="396" y2="230" stroke="#A78BFA" stroke-width="5" />
+    <line x1="376" y1="282" x2="396" y2="282" stroke="#A78BFA" stroke-width="5" />
   </g>
 
-  <!-- Outer Neon Ring (2.5s Progress Ring Metaphor) -->
-  <circle cx="256" cy="270" r="130" fill="none" stroke="url(#orbGrad)" stroke-width="8" stroke-linecap="round" opacity="0.85" filter="url(#softGlow)" />
-  <circle cx="256" cy="270" r="130" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-dasharray="320 500" />
+  <!-- Luminous Voice Core Orb -->
+  <circle cx="256" cy="256" r="88" fill="url(#vocalCore)" filter="url(#softAura)" opacity="0.9" />
+  <circle cx="256" cy="256" r="76" fill="url(#vocalCore)" />
+  <circle cx="256" cy="256" r="76" fill="url(#specularGlint)" opacity="0.6" />
 
-  <!-- Core Glowing Voice Orb -->
-  <circle cx="256" cy="270" r="95" fill="url(#orbGrad)" opacity="0.3" filter="url(#coreGlow)" />
-  <circle cx="256" cy="270" r="82" fill="url(#orbGrad)" />
+  <!-- Inner Dynamic Vocal Sine Waves -->
+  <path d="M 206 256 Q 231 220, 256 256 T 306 256" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" filter="url(#radiantGlow)" />
+  <path d="M 220 256 Q 238 276, 256 256 T 292 256" fill="none" stroke="#E0F2FE" stroke-width="4.5" stroke-linecap="round" opacity="0.85" />
+  <circle cx="256" cy="256" r="9" fill="#FFFFFF" filter="url(#radiantGlow)" />
 
-  <!-- Inner Dynamic Harmonic Waves -->
-  <path d="M 200 270 Q 228 230, 256 270 T 312 270" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.95" />
-  <path d="M 215 270 Q 235 292, 256 270 T 297 270" fill="none" stroke="#E0F2FE" stroke-width="4.5" stroke-linecap="round" opacity="0.75" />
-
-  <!-- Center Micro Neural Core -->
-  <circle cx="256" cy="270" r="9" fill="#FFFFFF" filter="url(#coreGlow)" />
-
-  <!-- Crown Botanical Sprout Leaf (Personal Growth & Forest Focus) -->
-  <g transform="translate(0, -6)">
+  <!-- Botanical Growth Sprout (compounding personal development) -->
+  <g transform="translate(0, -12)">
     <!-- Sprout Stem -->
-    <path d="M 256 188 C 256 160, 254 135, 250 110" fill="none" stroke="url(#leafGrad)" stroke-width="6" stroke-linecap="round" />
+    <path d="M 256 180 C 256 150, 253 125, 248 98" fill="none" stroke="url(#growthSprout)" stroke-width="7" stroke-linecap="round" />
     <!-- Primary Growth Leaf (Right) -->
-    <path d="M 251 138 C 285 125, 305 150, 298 178 C 275 186, 256 165, 251 138 Z" fill="url(#leafGrad)" filter="url(#coreGlow)" />
+    <path d="M 249 130 C 286 114, 308 142, 300 172 C 274 180, 254 158, 249 130 Z" fill="url(#growthSprout)" filter="url(#radiantGlow)" />
     <!-- Secondary Sprout Leaf (Left) -->
-    <path d="M 252 155 C 230 142, 212 156, 218 178 C 234 182, 248 172, 252 155 Z" fill="#10B981" opacity="0.9" />
+    <path d="M 250 148 C 224 134, 204 150, 212 174 C 230 178, 246 166, 250 148 Z" fill="#34D399" opacity="0.95" />
   </g>
 
   <!-- Brand Typography: AVI -->
-  <text x="256" y="420" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="44" font-weight="900" fill="#F8FAFC" text-anchor="middle" letter-spacing="8">
+  <text x="256" y="408" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="46" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="8">
     AVI
   </text>
-  <text x="256" y="448" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="#38BDF8" text-anchor="middle" letter-spacing="4">
-    VOICE-FIRST PERSONAL OS
+  <text x="256" y="438" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#38BDF8" text-anchor="middle" letter-spacing="4">
+    AUTONOMOUS VOICE OS
   </text>
 </svg>

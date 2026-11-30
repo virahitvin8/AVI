@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:scaleX="0.2109"
+        android:scaleY="0.2109">
+
+        <!-- Bold A: the growth direction -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="52"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M150,372 L256,132 L362,372" />
+
+        <!-- Voice waveform (crossbar) -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="16"
+            android:strokeLineCap="round"
+            android:pathData="M212,302 L212,330" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="16"
+            android:strokeLineCap="round"
+            android:pathData="M240,284 L240,348" />
+        <path
+            android:strokeColor="#6EE7B7"
+            android:strokeWidth="16"
+            android:strokeLineCap="round"
+            android:pathData="M268,268 L268,364" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="16"
+            android:strokeLineCap="round"
+            android:pathData="M296,290 L296,342" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="16"
+            android:strokeLineCap="round"
+            android:pathData="M324,304 L324,328" />
+
+        <!-- Mint sprout: personal growth -->
+        <path
+            android:fillColor="#34D399"
+            android:pathData="M256,132 C256,96 268,70 294,52 C303,82 290,112 256,132 Z" />
+        <path
+            android:fillColor="#10B981"
+            android:pathData="M256,132 C256,104 245,82 224,70 C219,96 232,118 256,132 Z" />
+    </group>
+</vector>

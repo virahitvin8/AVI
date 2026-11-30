@@ -17,6 +17,7 @@ import {
   Mic,
   MicOff,
   Radio,
+  Square,
   RefreshCw,
   Send,
   Shield,
@@ -62,6 +63,9 @@ interface JarvisVoiceTabProps {
   isSpeakingTts: boolean
   weather: LiveWeatherInfo | null
   theme: ThemeMode
+  /** Recording gesture chosen in Settings: 1-click, hold-to-talk or hands-free. */
+  toggleInteractionMode?: ToggleInteractionMode
+  onUpdateToggleMode?: (mode: ToggleInteractionMode) => void
 }
 
 interface MemoryInsight {
@@ -92,12 +96,15 @@ export function JarvisVoiceTab({
   isSpeakingTts,
   weather,
   theme,
+  toggleInteractionMode,
+  onUpdateToggleMode,
 }: JarvisVoiceTabProps) {
   const isDark = theme === 'dark'
 
   // Recording & Dialogue State
   const [isRecording, setIsRecording] = useState(false)
-  const [toggleMode, setToggleMode] = useState<ToggleInteractionMode>('click-toggle')
+  // The gesture is owned by settings so the choice survives restarts.
+  const toggleMode: ToggleInteractionMode = toggleInteractionMode ?? 'click-toggle'
   const [transcript, setTranscript] = useState('')
   const [persona, setPersona] = useState<PersonaMode>('empathetic-friend')
   const [currentEmotion, setCurrentEmotion] = useState<HumanEmotionState>('neutral')
@@ -124,6 +131,7 @@ export function JarvisVoiceTab({
   )
   const [testResult, setTestResult] = useState<string | null>(null)
   const [isTestingKeys, setIsTestingKeys] = useState(false)
+  const [typedInput, setTypedInput] = useState('')
 
   const [logs, setLogs] = useState<GrowthLogEntry[]>([
     {
@@ -142,6 +150,7 @@ export function JarvisVoiceTab({
 
   const recognitionRef = useRef<any>(null)
   const autoRestartTimerRef = useRef<any>(null)
+  const holdPressRef = useRef(false)
   const latestTranscriptRef = useRef<string>('')
   const vadRef = useRef<VoiceActivityDetector | null>(null)
 
@@ -251,8 +260,13 @@ export function JarvisVoiceTab({
     setIsRecording(false)
   }
 
-  // The 1-Press Toggle handler
+  // Gesture handlers — 1-click toggle, hold-to-talk, or hands-free stream
   const handleTogglePress = () => {
+    // A completed hold already started/stopped recording; ignore the trailing click.
+    if (holdPressRef.current) {
+      holdPressRef.current = false
+      return
+    }
     if (isRecording) {
       stopRecording()
     } else {
@@ -260,6 +274,25 @@ export function JarvisVoiceTab({
       startRecording()
     }
   }
+
+  const handlePointerDown = () => {
+    if (toggleMode !== 'press-hold') return
+    holdPressRef.current = true
+    if (isSpeakingTts) onStopTts()
+    if (!isRecording) startRecording()
+  }
+
+  const handlePointerUp = () => {
+    if (toggleMode !== 'press-hold') return
+    if (isRecording) stopRecording()
+  }
+
+  const toggleModeButtonClass = (active: boolean) =>
+    `rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+      active
+        ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/30'
+        : 'text-slate-500 hover:text-slate-800'
+    }`
 
   // Process User Voice & Connect with Second Brain Memory & Career Insights
   const handleProcessVoiceInput = async (utterance: string) => {
@@ -403,19 +436,34 @@ export function JarvisVoiceTab({
 
   return (
     <div className="flex flex-col items-center justify-between pb-6 pt-1 space-y-3.5">
-      {/* Executive Personal Growth Header & Telemetry */}
-      <div className="w-full rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-sm text-slate-800">
+      {/* macOS Style 'hello' Stylus Calligraphy & Vibrant Glass Header */}
+      <div className="w-full text-left px-1 pt-1">
+        <div className="flex items-baseline justify-between">
+          <span className="font-hand text-4xl font-bold tracking-wide bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-600 bg-clip-text text-transparent">
+            hello, Akshit
+          </span>
+          <span className="font-hand text-base text-emerald-600 font-bold bg-emerald-50 border border-emerald-200/80 rounded-full px-2.5 py-0.5">
+            grow every day
+          </span>
+        </div>
+        <p className="font-hand text-base text-slate-500 font-medium -mt-1.5">
+          your personal growth, memory &amp; career intelligence companion
+        </p>
+      </div>
+
+      {/* Executive Personal Growth Header & Telemetry in Frosted Glass */}
+      <div className="w-full rounded-3xl border border-white/80 bg-white/85 backdrop-blur-xl p-3.5 shadow-lg shadow-blue-500/5 text-slate-800">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-500/30">
+            <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/30">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-bold text-xs text-slate-900 tracking-tight">AVI Growth Assistant</span>
+                <span className="font-bold text-xs text-slate-900 tracking-tight">AVI Personal OS</span>
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               </div>
-              <p className="text-[10px] text-slate-500 font-medium">Career Intelligence & Memory Vault</p>
+              <p className="font-hand text-xs text-blue-600 font-bold">career acceleration &amp; second brain</p>
             </div>
           </div>
 
@@ -423,7 +471,7 @@ export function JarvisVoiceTab({
           <button
             type="button"
             onClick={() => setShowKeyModal(true)}
-            className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition"
+            className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white/80 px-2.5 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition shadow-2xs"
           >
             <KeyRound className="h-3 w-3 text-blue-600" />
             <span>AI Keys</span>
@@ -433,21 +481,21 @@ export function JarvisVoiceTab({
 
         {/* Executive Growth Telemetry Counters */}
         <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-          <div className="rounded-xl bg-slate-50 p-2 border border-slate-100">
-            <div className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Habit Streak</div>
+          <div className="rounded-2xl bg-gradient-to-b from-amber-50/70 to-white p-2 border border-amber-200/60 shadow-2xs">
+            <div className="font-hand text-xs text-amber-700 font-bold">habit streak</div>
             <div className="font-extrabold text-amber-600 flex items-center justify-center gap-1 mt-0.5">
               <span>{habitStreakDays} Days</span>
               <Flame className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
             </div>
           </div>
-          <div className="rounded-xl bg-slate-50 p-2 border border-slate-100">
-            <div className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Top Priority</div>
+          <div className="rounded-2xl bg-gradient-to-b from-blue-50/70 to-white p-2 border border-blue-200/60 shadow-2xs">
+            <div className="font-hand text-xs text-blue-700 font-bold">top priority</div>
             <div className="font-extrabold text-blue-600 truncate mt-0.5">
               {tasks[0]?.computedScore ?? 94}/100
             </div>
           </div>
-          <div className="rounded-xl bg-slate-50 p-2 border border-slate-100">
-            <div className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Growth Focus</div>
+          <div className="rounded-2xl bg-gradient-to-b from-emerald-50/70 to-white p-2 border border-emerald-200/60 shadow-2xs">
+            <div className="font-hand text-xs text-emerald-700 font-bold">growth focus</div>
             <div className="font-extrabold text-emerald-600 truncate mt-0.5">
               Software Arch
             </div>
@@ -477,8 +525,18 @@ export function JarvisVoiceTab({
         <button
           type="button"
           onClick={handleTogglePress}
-          title="Press once to record everything (no need to hold!)"
-          className={`relative z-10 flex h-32 w-32 flex-col items-center justify-center rounded-full shadow-xl transition-all duration-300 focus:outline-none active:scale-95 ${
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerLeave={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          title={
+            toggleMode === 'press-hold'
+              ? 'Hold while you speak, release to finish'
+              : toggleMode === 'continuous'
+                ? 'Hands-free — speaks when you speak and replies when you pause'
+                : 'Press once to record everything (no need to hold!)'
+          }
+          className={`relative z-10 flex h-32 w-32 touch-none flex-col items-center justify-center rounded-full shadow-xl transition-all duration-300 focus:outline-none active:scale-95 ${
             isRecording
               ? 'bg-gradient-to-tr from-rose-600 to-rose-500 text-white shadow-rose-500/40 ring-4 ring-rose-200'
               : isSpeakingTts
@@ -494,7 +552,7 @@ export function JarvisVoiceTab({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
                 <span className="relative inline-flex h-3 w-3 rounded-full bg-white" />
               </span>
-              <MicOff className="h-8 w-8 text-white" />
+              <Square className="h-8 w-8 fill-white text-white" />
             </div>
           ) : isSpeakingTts ? (
             <Volume2 className="h-10 w-10 text-white animate-pulse" />
@@ -513,13 +571,39 @@ export function JarvisVoiceTab({
           </span>
         </button>
 
-        {/* Toggle Mode Badge & Helper */}
-        <div className="mt-3 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-blue-700 border border-blue-200 shadow-xs">
+        {/* Toggle Mode Switcher — the same setting also lives in Settings */}
+        <div className="mt-3 flex flex-col items-center gap-1.5">
+          <div className="inline-flex rounded-full border border-slate-200 bg-white/80 p-0.5 shadow-xs backdrop-blur">
+            <button
+              type="button"
+              onClick={() => onUpdateToggleMode?.('click-toggle')}
+              className={toggleModeButtonClass(toggleMode === 'click-toggle')}
+            >
+              1-Press
+            </button>
+            <button
+              type="button"
+              onClick={() => onUpdateToggleMode?.('press-hold')}
+              className={toggleModeButtonClass(toggleMode === 'press-hold')}
+            >
+              Hold
+            </button>
+            <button
+              type="button"
+              onClick={() => onUpdateToggleMode?.('continuous')}
+              className={toggleModeButtonClass(toggleMode === 'continuous')}
+            >
+              Hands-Free
+            </button>
+          </div>
+          <span className="inline-flex items-center gap-1 text-[10px] text-slate-500">
             <Radio className="h-3 w-3 text-blue-600" />
-            <span>1-Press Toggle Active</span>
+            {toggleMode === 'press-hold'
+              ? 'Hold the dial while talking · release to send'
+              : toggleMode === 'continuous'
+                ? 'Hands-free duplex loop with silence detection'
+                : 'Tap once to record · tap again to send'}
           </span>
-          <span className="text-[10px] text-slate-500">Tap once to record · No holding needed</span>
         </div>
       </div>
 
@@ -552,26 +636,58 @@ export function JarvisVoiceTab({
         <p className="text-xs font-medium text-slate-800 leading-relaxed min-h-[44px]">
           &ldquo;{transcript || assistantReply}&rdquo;
         </p>
+
+        {/* Quick Keyboard Input Form */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (typedInput.trim()) {
+              handleProcessVoiceInput(typedInput.trim())
+              setTypedInput('')
+            }
+          }}
+          className="mt-2.5 flex items-center gap-1.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-1.5 focus-within:border-blue-500 focus-within:bg-white transition"
+        >
+          <input
+            type="text"
+            value={typedInput}
+            onChange={(e) => setTypedInput(e.target.value)}
+            placeholder="Type your growth goal or query (English / తెలుగు)..."
+            className="flex-1 px-2.5 py-1 text-xs text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={!typedInput.trim()}
+            className="flex h-7 w-7 items-center justify-center rounded-xl bg-blue-600 text-white disabled:opacity-40 transition shadow-2xs hover:bg-blue-700 active:scale-95"
+            aria-label="Send query"
+          >
+            <Send className="h-3 w-3" />
+          </button>
+        </form>
       </div>
 
-      {/* Second Brain Memory & Career Insights Hub */}
-      <div className="w-full rounded-2xl border border-purple-200/80 bg-gradient-to-br from-purple-50/60 to-white p-3.5 shadow-sm text-left">
+      {/* Second Brain Memory & Career Insights Hub in Crystal Glass */}
+      <div className="w-full rounded-3xl border border-purple-200/90 bg-gradient-to-br from-purple-50/80 via-white/90 to-blue-50/50 backdrop-blur-xl p-4 shadow-lg shadow-purple-500/5 text-left">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
-            <Brain className="h-4 w-4 text-purple-600" />
-            <span className="font-bold text-xs text-purple-950 tracking-tight">Second Brain Memory Insights</span>
+            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-600 text-white shadow-xs">
+              <Brain className="h-3.5 w-3.5" />
+            </div>
+            <div>
+              <span className="font-hand text-lg font-bold text-purple-900 tracking-wide">second brain memory vault</span>
+            </div>
           </div>
-          <span className="rounded-md bg-purple-100 px-2 py-0.5 text-[9px] font-mono font-bold text-purple-700">
+          <span className="rounded-full bg-purple-100 border border-purple-200 px-2.5 py-0.5 text-[9.5px] font-mono font-bold text-purple-700">
             [[{activeMemory.linkedNote}]]
           </span>
         </div>
 
-        <div className="rounded-xl bg-white border border-purple-100 p-3 shadow-2xs">
-          <div className="flex items-start gap-2">
+        <div className="rounded-2xl bg-white/95 border border-purple-100/80 p-3.5 shadow-xs">
+          <div className="flex items-start gap-2.5">
             <Lightbulb className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
             <div>
-              <div className="text-[11px] font-bold text-slate-900">{activeMemory.title}</div>
-              <p className="text-[11px] text-slate-600 mt-1 leading-relaxed">
+              <div className="text-xs font-bold text-slate-900">{activeMemory.title}</div>
+              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                 {activeMemory.insight}
               </p>
             </div>

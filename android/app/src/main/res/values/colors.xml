@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AVI brand palette (vibrant, professional, light) -->
+    <color name="colorPrimary">#2563EB</color>
+    <color name="colorPrimaryDark">#1E3A8A</color>
+    <color name="colorAccent">#0EA5E9</color>
+
+    <color name="aviSurfaceLight">#F4F7FF</color>
+    <color name="aviSurfaceDark">#070B14</color>
+    <color name="aviViolet">#7C3AED</color>
+    <color name="aviMint">#10B981</color>
+
+    <!-- Splash screen -->
+    <color name="splashBackground">#F4F7FF</color>
+</resources>

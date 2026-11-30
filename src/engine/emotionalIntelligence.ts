@@ -219,7 +219,7 @@ export async function generateHumanVoiceResponse({
           Authorization: `Bearer ${groqKey}`,
         },
         body: JSON.stringify({
-          model: 'qwen/qwen3.8-27b',
+          model: 'llama-3.3-70b-versatile',
           temperature: 0.5,
           max_tokens: 100,
           messages: [

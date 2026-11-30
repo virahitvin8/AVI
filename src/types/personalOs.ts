@@ -128,6 +128,8 @@ export interface AviSettings {
   speechLocale: 'te-IN' | 'en-IN'
   distractionShieldDefault: boolean
   toggleInteractionMode: ToggleInteractionMode
+  /** Poll GitHub for a newer build on launch, every minute and on app resume. */
+  autoUpdateEnabled: boolean
   localServer?: LocalServerConfig
 }
 
@@ -157,11 +159,14 @@ export type PersonaMode =
   | 'stoic-mentor'
   | 'zen-guide'
 
+/**
+ * Only free-tier reasoning keys remain. Speech (STT/TTS) runs entirely on-device
+ * through @capgo/capacitor-speech-synthesis, the Web Speech API and optional
+ * self-hosted Speaches / Ollama servers — no paid voice vendors. 
+ */
 export interface AviApiKeys {
   geminiApiKey: string
   groqApiKey: string
-  elevenLabsApiKey?: string
-  openAiApiKey?: string
   storageScope: ApiKeyStorageScope
 }
 

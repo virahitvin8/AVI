@@ -130,26 +130,31 @@ export function FocusArenaTab({
 
   return (
     <div className="space-y-3.5 pb-6">
-      {/* Header & Task Selector */}
+      {/* Header & Task Selector in Frosted Glass */}
       <div
-        className={`rounded-2xl border p-3.5 ${
-          isDark ? 'border-slate-800 bg-slate-900/75' : 'border-slate-200 bg-slate-50'
+        className={`rounded-3xl border p-4 shadow-lg shadow-emerald-500/5 backdrop-blur-xl ${
+          isDark ? 'border-slate-800 bg-slate-900/80' : 'border-white/90 bg-white/85'
         }`}
       >
         <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] font-semibold tracking-wider text-teal-500 uppercase">
-            FOREST DEEP FOCUS ARENA
-          </span>
+          <div>
+            <div className="font-hand text-2xl font-bold tracking-wide text-emerald-600">
+              botanical deep focus arena
+            </div>
+            <span className="font-mono text-[10px] font-semibold tracking-wider text-teal-600 uppercase -mt-0.5 block">
+              FOREST-STYLE BOTANICAL SPRINT
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => setShieldOn((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-semibold ${
+            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[10px] font-bold shadow-2xs ${
               shieldOn
-                ? 'border-teal-500/40 bg-teal-500/15 text-teal-400'
-                : 'border-slate-600/40 text-slate-400'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                : 'border-slate-200 text-slate-500 bg-slate-50'
             }`}
           >
-            <ShieldCheck className="h-3 w-3" />
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
             {shieldOn ? 'DND Shield ON' : 'DND Off'}
           </button>
         </div>

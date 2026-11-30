@@ -30,6 +30,11 @@ import {
   formatAviVaultMarkdownExport,
   getAviExportFilename,
 } from '../../engine/personalOsEngine'
+import {
+  applyPendingOtaUpdate,
+  checkRemoteOtaUpdate,
+  formatOtaTimestamp,
+} from '../../engine/otaUpdater'
 import type {
   AiInferenceMode,
   ApiKeyStorageScope,
@@ -66,6 +71,8 @@ export function ModelsPrivacyTab({
   const [showGeminiKey, setShowGeminiKey] = useState(false)
   const [showGroqKey, setShowGroqKey] = useState(false)
   const [statusToast, setStatusToast] = useState<string | null>(null)
+  const [otaStatus, setOtaStatus] = useState<string | null>(null)
+  const [otaChecking, setOtaChecking] = useState(false)
   const [publicApis, setPublicApis] = useState<PublicApiStatus[]>([
     { id: 'open-meteo', name: 'Open-Meteo', category: 'Weather & Circadian', url: 'https://api.open-meteo.com', status: 'online', latencyMs: 95 },
     { id: 'free-dict', name: 'Free Dictionary API', category: 'Second Brain Concepts', url: 'https://api.dictionaryapi.dev', status: 'online', latencyMs: 140 },
@@ -96,6 +103,24 @@ export function ModelsPrivacyTab({
   const flashStatus = (msg: string) => {
     setStatusToast(msg)
     window.setTimeout(() => setStatusToast(null), 3200)
+  }
+
+  const handleCheckForUpdate = async () => {
+    if (otaChecking) return
+    setOtaChecking(true)
+    setOtaStatus('Checking GitHub…')
+    const res = await checkRemoteOtaUpdate()
+    if (res.updateAvailable && res.manifest) {
+      setOtaStatus(`Installing v${res.manifest.version}…`)
+      await applyPendingOtaUpdate(res.manifest)
+      return
+    }
+    setOtaChecking(false)
+    setOtaStatus(
+      res.error
+        ? `Check failed — ${res.error}`
+        : `You are on v${res.installedVersion} (${formatOtaTimestamp(new Date().toISOString())}). Up to date.`,
+    )
   }
 
   const handleExportMd = () => {
@@ -485,6 +510,66 @@ export function ModelsPrivacyTab({
               : state.settings.toggleInteractionMode === 'continuous'
                 ? 'Always listening hands-free conversational loop with real-time Voice Activity Detection (VAD).'
                 : 'Tap once to start recording everything freely—no need to hold the toggle all the time! Tap again to submit.'}
+          </p>
+        </div>
+
+        {/* Live GitHub auto-update setting */}
+        <div className="mt-3 border-t border-slate-200 dark:border-slate-800 pt-2.5">
+          <div className="flex items-center justify-between text-[11px] mb-1.5">
+            <span className="font-semibold text-slate-800 dark:text-slate-200">
+              Automatic GitHub updates:
+            </span>
+            <span
+              className={`font-mono text-[10px] font-bold ${
+                state.settings.autoUpdateEnabled !== false ? 'text-emerald-600' : 'text-slate-400'
+              }`}
+            >
+              {state.settings.autoUpdateEnabled !== false ? 'ON' : 'OFF'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-1">
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ autoUpdateEnabled: true })}
+              className={`rounded-lg border py-1.5 text-[10px] font-bold transition ${
+                state.settings.autoUpdateEnabled !== false
+                  ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+                  : isDark
+                    ? 'border-slate-700 bg-slate-800 text-slate-300'
+                    : 'border-slate-200 bg-slate-100 text-slate-700'
+              }`}
+            >
+              Keep me updated
+            </button>
+            <button
+              type="button"
+              onClick={() => onUpdateSettings({ autoUpdateEnabled: false })}
+              className={`rounded-lg border py-1.5 text-[10px] font-bold transition ${
+                state.settings.autoUpdateEnabled === false
+                  ? 'border-slate-500 bg-slate-600 text-white shadow-sm'
+                  : isDark
+                    ? 'border-slate-700 bg-slate-800 text-slate-300'
+                    : 'border-slate-200 bg-slate-100 text-slate-700'
+              }`}
+            >
+              Manual only
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleCheckForUpdate()}
+            disabled={otaChecking}
+            className="mt-1.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 py-1.5 text-[10px] font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3 w-3 ${otaChecking ? 'animate-spin' : ''}`} />
+            Check for update now
+          </button>
+          <p className="mt-1 text-[10px] text-slate-500">
+            {otaStatus ?
+              otaStatus
+            : state.settings.autoUpdateEnabled !== false
+              ? 'AVI checks GitHub on launch, every minute and when you return to the app.'
+              : 'AVI will only update when you tap the button above.'}
           </p>
         </div>
 

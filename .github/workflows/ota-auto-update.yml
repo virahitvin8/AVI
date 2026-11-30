@@ -1,4 +1,4 @@
-name: AVI OTA Live In-App Auto-Update & Build
+name: AVI — Build, Publish Web, OTA Manifest & Android APK
 
 on:
   push:
@@ -8,10 +8,23 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: avi-release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-and-publish-ota:
+  # ------------------------------------------------------------------
+  # 1. Test, build the web layer, publish it and refresh the manifest
+  # ------------------------------------------------------------------
+  web-and-ota:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      commit: ${{ steps.meta.outputs.commit }}
 
     steps:
       - name: 📥 Checkout repository
@@ -22,42 +35,58 @@ jobs:
       - name: ⚙️ Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12
+          version: 10
 
-      - name: ⚙️ Setup Node.js 20
+      - name: ⚙️ Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'pnpm'
 
       - name: 📦 Install dependencies
-        run: pnpm install --config.minimumReleaseAge=0
+        run: pnpm install --no-frozen-lockfile
 
-      - name: 🧪 Run tests
+      - name: 🧪 Run unit tests
         run: pnpm test
 
-      - name: 🏗️ Build production web bundle
+      - name: 🏗️ Build web bundle for GitHub Pages
+        env:
+          FIGMA_PUBLIC_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: pnpm run build
 
-      - name: 🔄 Compute and update OTA Live Manifest
-        id: ota
+      - name: 🔢 Compute build metadata
+        id: meta
         run: |
-          COMMIT_SHA=$(git rev-parse --short HEAD)
+          VERSION=$(node -p "require('./package.json').version")
+          COMMIT=$(git rev-parse --short HEAD)
+          BUILD_NUMBER=$(git rev-list --count HEAD)
           TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          MSG=$(git log -1 --pretty=%B | head -n 1)
-
-          cat <<EOF > public/ota-manifest.json
+          MESSAGE=$(git log -1 --pretty=%B | head -n 1 | tr -d '"' | tr -d '\r')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "timestamp=$TIMESTAMP" >> "$GITHUB_OUTPUT"
+          echo "message=$MESSAGE" >> "$GITHUB_OUTPUT"
           {
-            "appId": "com.avi.personalos",
+            echo "REPO_NAME=${{ github.event.repository.name }}"
+            echo "REPO_OWNER=${{ github.repository_owner }}"
+          } >> "$GITHUB_ENV"
+
+      - name: 🔄 Write OTA manifest (repo + dist)
+        run: |
+          cat > /tmp/ota-manifest.json <<EOF
+          {
+            "appId": "com.virahitvin8.avi",
             "appName": "AVI — Voice-First Personal OS",
-            "version": "1.0.1",
-            "buildNumber": $(git rev-list --count HEAD),
-            "commit": "${COMMIT_SHA}",
+            "version": "${{ steps.meta.outputs.version }}",
+            "buildNumber": ${{ steps.meta.outputs.build }},
+            "commit": "${{ steps.meta.outputs.commit }}",
             "releaseChannel": "production",
-            "updatedAt": "${TIMESTAMP}",
-            "bundleUrl": "https://github.com/virahitvin8/AVI/releases/download/v1.0.0/avi-v1.0.0-dist.zip",
-            "rawAssetsUrl": "https://raw.githubusercontent.com/virahitvin8/AVI/main/dist/",
-            "changelog": "${MSG}",
+            "updatedAt": "${{ steps.meta.outputs.timestamp }}",
+            "bundleUrl": "https://github.com/${{ github.repository }}/releases/latest/download/avi-latest-dist.zip",
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/latest/download/avi-latest-android-debug.apk",
+            "rawAssetsUrl": "https://raw.githubusercontent.com/${{ github.repository }}/main/dist/",
+            "changelog": "${{ steps.meta.outputs.message }}",
             "minAppVersion": "1.0.0",
             "requiresApkReinstall": false,
             "deltaUpdates": {
@@ -67,16 +96,122 @@ jobs:
             }
           }
           EOF
+          cp /tmp/ota-manifest.json public/ota-manifest.json
+          cp /tmp/ota-manifest.json dist/ota-manifest.json
 
-      - name: 📦 Package OTA live update artifacts
+      - name: 📦 Package web bundle
         run: |
           cd dist
-          zip -r ../avi-latest-ota-dist.zip .
+          zip -r ../avi-latest-dist.zip .
           cd ..
 
-      - name: 🚀 Upload build artifact
+      - name: 🗂️ Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: ⬆️ Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: 💾 Commit refreshed manifest
+        run: |
+          git config user.name "AVI Auto Update Bot"
+          git config user.email "actions@github.com"
+          git add public/ota-manifest.json
+          if git diff --staged --quiet; then
+            echo "Manifest already current."
+          else
+            git commit -m "chore(ota): publish manifest for ${{ steps.meta.outputs.commit }} [skip ci]"
+            git push
+          fi
+
+      - name: 🚀 Attach web bundle to a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.meta.outputs.version }}
+          name: AVI v${{ steps.meta.outputs.version }}
+          body: |
+            ${{ steps.meta.outputs.message }}
+
+            Build ${{ steps.meta.outputs.build }} · commit ${{ steps.meta.outputs.commit }}
+            Installed apps auto-update over the air — no reinstall needed.
+          files: avi-latest-dist.zip
+          fail_on_unmatched_files: false
+          make_latest: true
+
+  # ------------------------------------------------------------------
+  # 2. Deploy the fresh web layer to GitHub Pages (the app's live source)
+  # ------------------------------------------------------------------
+  deploy-pages:
+    needs: web-and-ota
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 🌐 Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  # ------------------------------------------------------------------
+  # 3. Build a fresh installable APK with the new logo and permissions
+  # ------------------------------------------------------------------
+  android-apk:
+    needs: web-and-ota
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: ⚙️ Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: ☕ Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: 🤖 Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 📦 Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: 🏗️ Build web bundle
+        env:
+          FIGMA_PUBLIC_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: pnpm run build
+
+      - name: 🔗 Sync Capacitor project
+        run: npx cap sync android
+
+      - name: 🛠️ Assemble debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: 📤 Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: avi-latest-ota-dist
-          path: avi-latest-ota-dist.zip
+          name: avi-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      - name: 🚀 Attach APK to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.web-and-ota.outputs.version }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: false

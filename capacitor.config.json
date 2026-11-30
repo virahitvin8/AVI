@@ -4,6 +4,29 @@
   "webDir": "dist",
   "bundledWebRuntime": false,
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "url": "https://virahitvin8.github.io/AVI/",
+    "cleartext": false,
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "virahitvin8.github.io",
+      "github.com",
+      "raw.githubusercontent.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 600,
+      "backgroundColor": "#F4F7FF",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "androidSplashResourceName": "splash"
+    }
   }
 }

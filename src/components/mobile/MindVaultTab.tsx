@@ -136,18 +136,23 @@ export function MindVaultTab({
 
   return (
     <div className="space-y-3.5 pb-6">
-      {/* Interactive Obsidian SVG Knowledge Graph */}
+      {/* Interactive Obsidian SVG Knowledge Graph in Frosted Glass */}
       <div
-        className={`rounded-2xl border p-3 ${
-          isDark ? 'border-slate-800 bg-slate-900/80' : 'border-slate-200 bg-slate-50'
+        className={`rounded-3xl border p-4 shadow-lg shadow-purple-500/5 backdrop-blur-xl ${
+          isDark ? 'border-slate-800 bg-slate-900/80' : 'border-white/90 bg-white/85'
         }`}
       >
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-teal-500 uppercase">
-            <GitBranch className="h-3.5 w-3.5" />
-            OBSIDIAN MIND GRAPH · SQLITE-VEC RAG
+          <div>
+            <div className="font-hand text-2xl font-bold tracking-wide text-purple-600">
+              second brain knowledge graph
+            </div>
+            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-teal-600 uppercase -mt-0.5">
+              <GitBranch className="h-3 w-3" />
+              OBSIDIAN-STYLE LINKED VAULT · SQLITE-VEC RAG
+            </div>
           </div>
-          <span className="font-mono text-[10px] text-slate-400">{notes.length} .md nodes</span>
+          <span className="font-mono text-[10px] font-bold text-purple-700 bg-purple-100 rounded-full px-2.5 py-0.5">{notes.length} .md nodes</span>
         </div>
 
         {/* Tag Filter Chips */}

@@ -7,8 +7,10 @@ import {
   Smartphone,
   Sun,
 } from 'lucide-react'
+import { OtaUpdateBanner } from './components/mobile/OtaUpdateBanner'
 import { PhoneSimulator } from './components/mobile/PhoneSimulator'
 import { ArchitectureStudio } from './components/studio/ArchitectureStudio'
+import { BASE_LOCAL_VERSION } from './engine/otaUpdater'
 import { speakNativeText, stopNativeText } from './services/nativeAudioService'
 import {
   clearAviApiKeys,
@@ -49,7 +51,11 @@ export default function App() {
 
   useEffect(() => {
     document.title = 'AVI — Voice-First Personal OS'
-  }, [])
+    const themeColor = theme === 'dark' ? '#070B14' : '#F4F7FF'
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((node) => node.setAttribute('content', themeColor))
+  }, [theme])
 
   useEffect(() => {
     saveAviState(aviState)
@@ -180,15 +186,20 @@ export default function App() {
   return (
     <div
       className={`min-h-screen w-full overflow-x-hidden transition-colors ${
-        isDark ? 'bg-[#070B14] text-slate-100' : 'bg-slate-100 text-slate-900'
+        isDark
+          ? 'avi-app-dark bg-[#070B14] text-slate-100'
+          : 'avi-app-light bg-[#F4F7FF] text-slate-900'
       }`}
     >
+      {/* Always-on GitHub auto-updater */}
+      <OtaUpdateBanner theme={theme} enabled={aviState.settings.autoUpdateEnabled !== false} />
+
       {/* Top AVI Studio Toolbar */}
       <header
-        className={`sticky top-0 z-30 border-b backdrop-blur-xl ${
+        className={`sticky top-0 z-30 border-b backdrop-blur-2xl ${
           isDark
-            ? 'border-slate-800/90 bg-[#070B14]/90'
-            : 'border-slate-200 bg-white/90'
+            ? 'border-slate-800/90 bg-[#070B14]/85'
+            : 'border-white/70 bg-white/70 shadow-[0_10px_40px_-24px_rgba(37,99,235,0.45)]'
         }`}
       >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-6">
@@ -205,15 +216,15 @@ export default function App() {
                   AVI — Voice-First Personal OS
                 </h1>
                 <span className="hidden rounded-md border border-blue-500/35 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-blue-600 sm:inline-block">
-                  v1.0.4
+                  v{BASE_LOCAL_VERSION}
                 </span>
-                <span className="hidden rounded-md border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-400 sm:inline-flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                  OTA LIVE (0-REINSTALL)
+                <span className="hidden rounded-md border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-600 sm:inline-flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  AUTO-UPDATE ON
                 </span>
               </div>
-              <p className="telugu-safe hidden text-[11px] text-slate-400 md:block">
-                Forest Focus + Notion Auto-Shuffle + Obsidian RAG + Whisper.cpp + 2×2 AVI Mentor
+              <p className="telugu-safe hidden text-[11px] text-slate-500 md:block">
+                On-device voice · Second-brain memory · Auto-shuffling priorities · Live GitHub updates
               </p>
             </div>
           </div>

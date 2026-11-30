@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import {
   ArrowDownToLine,
@@ -19,6 +19,13 @@ import {
   Zap,
 } from 'lucide-react'
 import { fetchLiveWeather, type LiveWeatherInfo } from '../../services/publicApisService'
+import {
+  applyPendingOtaUpdate,
+  BASE_LOCAL_COMMIT,
+  BASE_LOCAL_VERSION,
+  checkRemoteOtaUpdate,
+  type OtaCheckResult,
+} from '../../engine/otaUpdater'
 import type {
   AviApiKeys,
   AviPersistedStateV1,
@@ -97,12 +104,12 @@ export function PhoneSimulator({
 }: PhoneSimulatorProps) {
   const isDark = theme === 'dark'
   const [walkingOverlayMode, setWalkingOverlayMode] = useState(false)
-  const [otaAvailable, setOtaAvailable] = useState(true)
+  const [otaResult, setOtaResult] = useState<OtaCheckResult | null>(null)
   const [otaUpdating, setOtaUpdating] = useState(false)
   const [otaProgress, setOtaProgress] = useState(0)
   const [otaBannerToast, setOtaBannerToast] = useState<string | null>(null)
-  const [installedVersion, setInstalledVersion] = useState('v1.0.1')
-  const [installedCommit, setInstalledCommit] = useState('d82e379')
+  const [installedVersion, setInstalledVersion] = useState(`v${BASE_LOCAL_VERSION}`)
+  const [installedCommit, setInstalledCommit] = useState(BASE_LOCAL_COMMIT)
   const [weather, setWeather] = useState<LiveWeatherInfo | null>(null)
 
   useEffect(() => {
@@ -115,27 +122,45 @@ export function PhoneSimulator({
     }
   }, [])
 
-  const handleTriggerOtaUpdate = () => {
+  const refreshOta = useCallback(async () => {
+    const res = await checkRemoteOtaUpdate()
+    setOtaResult(res)
+    setInstalledVersion(`v${res.installedVersion}`)
+    setInstalledCommit(res.installedCommit)
+    return res
+  }, [])
+
+  useEffect(() => {
+    const handleResume = () => void refreshOta()
+    void refreshOta()
+    window.addEventListener('avi:native-resume', handleResume)
+    return () => window.removeEventListener('avi:native-resume', handleResume)
+  }, [refreshOta])
+
+  const handleTriggerOtaUpdate = async () => {
     if (otaUpdating) return
     setOtaUpdating(true)
-    setOtaProgress(20)
-    setTimeout(() => setOtaProgress(55), 300)
-    setTimeout(() => setOtaProgress(85), 700)
-    setTimeout(() => {
-      setOtaProgress(100)
-      setOtaUpdating(false)
-      setOtaAvailable(false)
-      setInstalledVersion('v1.0.2')
-      setInstalledCommit('4a82ef1')
-      setOtaBannerToast('⚡ Live bundle hot-swapped in 1.2s! Zero APK reinstall needed.')
-      setTimeout(() => setOtaBannerToast(null), 4000)
-    }, 1100)
+    setOtaProgress(25)
+    const steps = [60, 90]
+    const timers = steps.map((value, index) =>
+      window.setTimeout(() => setOtaProgress(value), 220 * (index + 1)),
+    )
+    // Clears cached assets, records the applied build and reloads into it.
+    await applyPendingOtaUpdate(otaResult?.manifest ?? null)
+    timers.forEach((timer) => window.clearTimeout(timer))
   }
 
-  const handleSimulateGitPush = () => {
-    setOtaAvailable(true)
-    setOtaBannerToast('⚡ Detected new Git commit on virahitvin8/AVI (main)!')
-    setTimeout(() => setOtaBannerToast(null), 3000)
+  /** Re-runs the real GitHub manifest check (used by the in-app refresh button). */
+  const handleSimulateGitPush = async () => {
+    const res = await refreshOta()
+    setOtaBannerToast(
+      res.updateAvailable
+        ? `Update found: v${res.manifest?.version} · ${res.manifest?.commit}`
+        : res.error
+          ? `Update check failed — ${res.error}`
+          : 'You are on the newest AVI build.',
+    )
+    window.setTimeout(() => setOtaBannerToast(null), 3200)
   }
 
   const navItems: Array<{
@@ -168,12 +193,12 @@ export function PhoneSimulator({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={handleSimulateGitPush}
-            title="Simulate a Git Push update event"
+            onClick={() => void handleSimulateGitPush()}
+            title="Check GitHub for a newer build right now"
             className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-400 hover:bg-cyan-500/20 transition"
           >
             <Zap className="h-2.5 w-2.5" />
-            Push Git Sim
+            Check GitHub
           </button>
           <button
             type="button"
@@ -234,7 +259,7 @@ export function PhoneSimulator({
 
         {/* Over-The-Air (OTA) Live In-App Update Notification Banner */}
         <AnimatePresence>
-          {otaAvailable && !walkingOverlayMode && (
+          {otaResult?.updateAvailable && !walkingOverlayMode && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -255,14 +280,15 @@ export function PhoneSimulator({
                       </span>
                     </div>
                     <div className="truncate text-[9.5px] text-slate-300">
-                      Git commit {installedCommit} → 4a82ef1
+                      {installedVersion} ({installedCommit}) → v{otaResult?.manifest?.version}{' '}
+                      ({otaResult?.manifest?.commit})
                     </div>
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  onClick={handleTriggerOtaUpdate}
+                  onClick={() => void handleTriggerOtaUpdate()}
                   disabled={otaUpdating}
                   className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 px-2 py-0.5 font-mono text-[10px] font-bold text-white shadow-sm hover:from-cyan-400 hover:to-blue-500 active:scale-95 disabled:opacity-50 transition"
                 >
@@ -424,6 +450,8 @@ export function PhoneSimulator({
                   isSpeakingTts={isSpeakingTts}
                   weather={weather}
                   theme={theme}
+                  toggleInteractionMode={state.settings.toggleInteractionMode ?? 'click-toggle'}
+                  onUpdateToggleMode={(mode) => onUpdateSettings({ toggleInteractionMode: mode })}
                 />
               )}
 

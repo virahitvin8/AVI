@@ -146,6 +146,7 @@ export function createInitialSeedState(): AviPersistedStateV1 {
       speechLocale: 'te-IN',
       distractionShieldDefault: true,
       toggleInteractionMode: 'click-toggle',
+      autoUpdateEnabled: true,
       localServer: {
         ollamaUrl: 'http://localhost:11434',
         ollamaModel: 'qwen2.5:7b',
